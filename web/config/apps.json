@@ -1,0 +1,40 @@
+{
+  "title": "App Portal",
+  "heading": "Deine Anwendungen",
+  "subtitle": "Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.",
+  "version": "local dev",
+  "apps": [
+    {
+      "name": "bloodhound",
+      "description": "Entscheidungen, Risiken und Konflikte über Meeting-Protokolle verfolgen (lokales LLM)",
+      "url": "https://bloodhound.example.com",
+      "category": "Wissen",
+      "color": "#e5484d",
+      "tags": ["F14", "meetings", "llm", "timeline"]
+    },
+    {
+      "name": "quackflow",
+      "description": "PDF-Extraktion mit On-Prem-LLM, Ergebnisse als Tabelle und Excel",
+      "url": "https://quackflow.example.com",
+      "category": "Dokumente",
+      "color": "#f5a524",
+      "tags": ["F14", "pdf", "llm", "excel"]
+    },
+    {
+      "name": "hornet",
+      "description": "Projektreferenzen erfassen, durchsuchen und exportieren",
+      "url": "https://hornet.example.com",
+      "category": "Wissen",
+      "color": "#46a758",
+      "tags": ["ARC", "referenzen"]
+    },
+    {
+      "name": "shellSniffer",
+      "description": "Shell-Befehle samt Ausgabe aufzeichnen, durchsuchen und dokumentieren",
+      "url": "http://localhost:8000",
+      "category": "Tools",
+      "color": "#8e4ec6",
+      "tags": ["shell", "log", "llm"]
+    }
+  ]
+}

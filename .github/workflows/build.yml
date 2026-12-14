@@ -1,0 +1,73 @@
+name: build-and-push
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "deploy/**"
+      - "argocd/**"
+      - "**.md"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write    # um den Image-Tag in deploy/ zurückzuschreiben
+  packages: write    # um nach ghcr.io zu pushen
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image-Namen bestimmen (ghcr braucht Kleinbuchstaben)
+        id: img
+        run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags & Labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.img.outputs.name }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build & Push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # GitOps: neuen Tag in deploy/ schreiben -> Argo CD synchronisiert automatisch
+      - name: Image-Tag in deploy/ aktualisieren
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          TAG="sha-${GITHUB_SHA::7}"
+          sed -i -E "s|^(\s*newTag:).*|\1 ${TAG}|" deploy/kustomization.yaml
+          sed -i -E "s|^(\s*newName:).*|\1 ${{ steps.img.outputs.name }}|" deploy/kustomization.yaml
+          sed -i -E "s|(\"version\":).*|\1 \"${TAG}\",|" deploy/apps.json
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/
+          git diff --cached --quiet || git commit -m "deploy: app-portal ${TAG}"
+          git push
