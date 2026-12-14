@@ -1,0 +1,43 @@
+# Werte für den Cluster. HIER wird die App-Liste gepflegt.
+# In Argo CD: Path = charts/app-portal, Helm Values Files = values-prod.yaml
+# Änderung committen + pushen -> Argo CD synct -> Pods rollen mit neuer Liste.
+# image.tag wird vom CI-Workflow automatisch gesetzt.
+
+image:
+  tag: sha-99427d8
+
+ingress:
+  host: portal.example.com
+  tls:
+    enabled: false
+
+portal:
+  title: App Portal
+  heading: Deine Anwendungen
+  subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
+
+apps:
+  - name: bloodhound
+    description: Entscheidungen, Risiken und Konflikte über Meeting-Protokolle verfolgen (lokales LLM)
+    url: https://bloodhound.example.com
+    category: Wissen
+    color: "#e5484d"
+    tags: [F14, meetings, llm, timeline]
+  - name: quackflow
+    description: PDF-Extraktion mit On-Prem-LLM, Ergebnisse als Tabelle und Excel
+    url: https://quackflow.example.com
+    category: Dokumente
+    color: "#f5a524"
+    tags: [F14, pdf, llm, excel]
+  - name: hornet
+    description: Projektreferenzen erfassen, durchsuchen und exportieren
+    url: https://hornet.example.com
+    category: Wissen
+    color: "#46a758"
+    tags: [ARC, referenzen]
+  - name: shellSniffer
+    description: Shell-Befehle samt Ausgabe aufzeichnen, durchsuchen und dokumentieren
+    url: http://localhost:8000
+    category: Tools
+    color: "#8e4ec6"
+    tags: [shell, log, llm]

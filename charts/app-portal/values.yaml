@@ -1,5 +1,5 @@
-# Standardwerte. Im Cluster werden sie über valuesObject in
-# argocd/apps/app-portal.yaml überschrieben – dort wird die App-Liste gepflegt.
+# Standardwerte. Im Cluster werden sie durch values-prod.yaml überschrieben –
+# dort wird die App-Liste gepflegt.
 
 image:
   repository: ghcr.io/liliandk/app-portal
@@ -20,7 +20,7 @@ portal:
 # Optional: description, category, color, icon (Bild-URL), tags, newTab (Standard true)
 apps:
   - name: Beispiel
-    description: Diese Liste in argocd/apps/app-portal.yaml überschreiben
+    description: Diese Liste in values-prod.yaml überschreiben
     url: https://example.com
     category: Allgemein
 

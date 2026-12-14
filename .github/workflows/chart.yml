@@ -1,11 +1,11 @@
 name: chart-check
 
-# Prüft Chart + die Values aus der Argo-Application, bevor Argo CD sie sieht.
+# Prüft den Chart mit den Cluster-Werten, bevor Argo CD sie sieht.
 on:
   push:
-    paths: ["charts/**", "argocd/**"]
+    paths: ["charts/**"]
   pull_request:
-    paths: ["charts/**", "argocd/**"]
+    paths: ["charts/**"]
 
 jobs:
   lint:
@@ -13,9 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
-      - name: Values aus der Argo-Application extrahieren
-        run: yq '.spec.source.helm.valuesObject' argocd/apps/app-portal.yaml > /tmp/argo-values.yaml
       - name: helm lint
-        run: helm lint charts/app-portal -f /tmp/argo-values.yaml --strict
+        run: helm lint charts/app-portal -f charts/app-portal/values-prod.yaml --strict
       - name: helm template
-        run: helm template app-portal charts/app-portal -f /tmp/argo-values.yaml > /dev/null
+        run: helm template app-portal charts/app-portal -f charts/app-portal/values-prod.yaml > /dev/null
