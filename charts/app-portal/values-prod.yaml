@@ -5,10 +5,6 @@
 
 image:
   tag: sha-b50a7e7
-ingress:
-  host: portal.example.com
-  tls:
-    enabled: false
 portal:
   title: App Portal
   heading: Deine Anwendungen

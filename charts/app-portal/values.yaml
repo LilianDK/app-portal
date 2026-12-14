@@ -24,18 +24,10 @@ apps:
     url: https://example.com
     category: Allgemein
 
+# Externer Zugriff läuft über HTTPRoute/ListenerSet der Plattform (Gateway API),
+# die auf diesen Service zeigt.
 service:
   port: 80
-
-ingress:
-  enabled: true
-  className: nginx
-  host: portal.example.com
-  annotations: {}
-  #  cert-manager.io/cluster-issuer: letsencrypt
-  tls:
-    enabled: false
-    secretName: app-portal-tls
 
 resources:
   requests:

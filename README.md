@@ -16,7 +16,7 @@ Statische Seite, ausgeliefert von nginx, gebaut als Docker-Image, deployt per Ar
             └─ charts/app-portal  +  values-prod.yaml (inkl. App-Liste)
                   ▲
                   └── Argo CD (managed) synct ──▶ Namespace app-portal:
-                         Ingress ─▶ Service ─▶ Deployment (nginx) + ConfigMap apps.json
+                         HTTPRoute/ListenerSet (Plattform) ─▶ Service ─▶ Deployment (nginx) + ConfigMap apps.json
 ```
 
 * **Registry:** GitHub Container Registry, Login in CI über das eingebaute `GITHUB_TOKEN`.
