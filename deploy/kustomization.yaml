@@ -18,4 +18,4 @@ configMapGenerator:
 images:
   - name: app-portal
     newName: ghcr.io/liliandk/app-portal
-    newTag: latest
+    newTag: sha-1f29bba

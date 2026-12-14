@@ -2,7 +2,7 @@
   "title": "App Portal",
   "heading": "Deine Anwendungen",
   "subtitle": "Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.",
-  "version": "latest",
+  "version": "sha-1f29bba",
   "apps": [
     {
       "name": "bloodhound",
