@@ -4,18 +4,15 @@
 # image.tag wird vom CI-Workflow automatisch gesetzt.
 
 image:
-  tag: sha-99427d8
-
+  tag: sha-b50a7e7
 ingress:
   host: portal.example.com
   tls:
     enabled: false
-
 portal:
   title: App Portal
   heading: Deine Anwendungen
   subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
-
 apps:
   - name: bloodhound
     description: Entscheidungen, Risiken und Konflikte über Meeting-Protokolle verfolgen (lokales LLM)
