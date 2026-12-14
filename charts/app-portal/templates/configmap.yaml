@@ -1,0 +1,14 @@
+{{- range $i, $app := .Values.apps }}
+{{- if not (and $app.name $app.url) }}
+{{- fail (printf "apps[%d]: 'name' und 'url' sind Pflicht" $i) }}
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app-portal.fullname" . }}-config
+  labels:
+    {{- include "app-portal.labels" . | nindent 4 }}
+data:
+  apps.json: |
+    {{- include "app-portal.appsJson" . | nindent 4 }}

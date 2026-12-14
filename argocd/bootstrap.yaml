@@ -1,0 +1,22 @@
+# App-of-Apps: EINMALIG im Cluster anwenden:
+#   kubectl apply -n argocd -f argocd/bootstrap.yaml
+# Danach verwaltet Argo CD alle Applications in argocd/apps/ selbst –
+# Änderungen dort (z. B. neue Apps im Portal) brauchen nur einen Git-Push.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-portal-bootstrap
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/LilianDK/app-portal.git
+    targetRevision: main
+    path: argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

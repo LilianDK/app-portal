@@ -1,5 +1,5 @@
 .git
 .github
-deploy
+charts
 argocd
 *.md

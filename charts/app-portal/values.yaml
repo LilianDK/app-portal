@@ -1,0 +1,49 @@
+# Standardwerte. Im Cluster werden sie über valuesObject in
+# argocd/apps/app-portal.yaml überschrieben – dort wird die App-Liste gepflegt.
+
+image:
+  repository: ghcr.io/liliandk/app-portal
+  tag: latest
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+replicaCount: 2
+
+# Texte im Kopf der Seite
+portal:
+  title: App Portal
+  heading: Deine Anwendungen
+  subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
+
+# Kacheln im Portal. Pflicht: name, url.
+# Optional: description, category, color, icon (Bild-URL), tags, newTab (Standard true)
+apps:
+  - name: Beispiel
+    description: Diese Liste in argocd/apps/app-portal.yaml überschreiben
+    url: https://example.com
+    category: Allgemein
+
+service:
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  host: portal.example.com
+  annotations: {}
+  #  cert-manager.io/cluster-issuer: letsencrypt
+  tls:
+    enabled: false
+    secretName: app-portal-tls
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -4,14 +4,18 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - "deploy/**"
+      - "charts/**"
       - "argocd/**"
       - "**.md"
   pull_request:
+    paths-ignore:
+      - "charts/**"
+      - "argocd/**"
+      - "**.md"
   workflow_dispatch:
 
 permissions:
-  contents: write    # um den Image-Tag in deploy/ zurückzuschreiben
+  contents: write    # um den Image-Tag in argocd/apps/ zurückzuschreiben
   packages: write    # um nach ghcr.io zu pushen
 
 env:
@@ -58,16 +62,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # GitOps: neuen Tag in deploy/ schreiben -> Argo CD synchronisiert automatisch
-      - name: Image-Tag in deploy/ aktualisieren
+      # GitOps: neuen Tag in die Argo-Application schreiben -> Argo CD synct automatisch
+      - name: Image-Tag in argocd/apps/app-portal.yaml aktualisieren
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          FILE: argocd/apps/app-portal.yaml
         run: |
-          TAG="sha-${GITHUB_SHA::7}"
-          sed -i -E "s|^(\s*newTag:).*|\1 ${TAG}|" deploy/kustomization.yaml
-          sed -i -E "s|^(\s*newName:).*|\1 ${{ steps.img.outputs.name }}|" deploy/kustomization.yaml
-          sed -i -E "s|(\"version\":).*|\1 \"${TAG}\",|" deploy/apps.json
+          export TAG="sha-${GITHUB_SHA::7}"
+          yq -i '.spec.source.helm.valuesObject.image.tag = strenv(TAG)' "$FILE"
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add deploy/
+          git add "$FILE"
           git diff --cached --quiet || git commit -m "deploy: app-portal ${TAG}"
+          git pull --rebase
           git push
