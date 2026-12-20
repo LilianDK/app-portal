@@ -1,7 +1,7 @@
 # app-portal
 
 Zentrales Einstiegs-Frontend für interne Anwendungen (bloodhound, quackflow, hornet, shellSniffer, …).
-Statische Seite, ausgeliefert von nginx, gebaut als Docker-Image, deployt per Argo CD mit Helm.
+Statische Seite mit Anmeldung, ausgeliefert von einem kleinen Python-Server, gebaut als Docker-Image, deployt per Argo CD mit Helm.
 
 ## Architektur
 
@@ -16,11 +16,11 @@ Statische Seite, ausgeliefert von nginx, gebaut als Docker-Image, deployt per Ar
             └─ charts/app-portal  +  values-prod.yaml (inkl. App-Liste)
                   ▲
                   └── Argo CD (managed) synct ──▶ Namespace app-portal:
-                         HTTPRoute/ListenerSet (Plattform) ─▶ Service ─▶ Deployment (nginx) + ConfigMap apps.json
+                         HTTPRoute/ListenerSet (Plattform) ─▶ Service ─▶ Deployment (Python) + ConfigMap apps.json
 ```
 
 * **Registry:** GitHub Container Registry, Login in CI über das eingebaute `GITHUB_TOKEN`.
-* **Image** enthält nur HTML/CSS/JS + nginx. Die App-Liste kommt aus den Helm-Values →
+* **Image** enthält nur HTML/CSS/JS + den Server (`server/`, nur Standardbibliothek). Die App-Liste kommt aus den Helm-Values →
   ConfigMap. Neue App = ein Commit, kein Rebuild.
 * **GitOps:** Alles, was im Cluster läuft, steht in `values-prod.yaml`. Rollback = Git-Revert.
 
@@ -33,11 +33,17 @@ ergänzen, committen, pushen:
   - name: Firefly
     description: Was die App macht
     url: https://firefly.example.com
+    area: ARC                    # ARC oder F14, sonst erscheint die App nicht
+    branch: Dev Assistance       # nur F14: Ast im Skill Tree (Office Assistance oder Dev Assistance)
+    level: 1                     # nur F14: 1 Wahrnehmung, 2 Verständnis, 3 Projektion
     category: Tools
     color: "#f5a524"
     icon: https://…/logo.svg     # optional, sonst Initialen
     tags: [finance]              # optional, für die Suche
 ```
+
+Fehlt in F14 `branch` oder `level`, steht die App unter dem Baum bei „Noch nicht eingeordnet“.
+Äste und Ebenen selbst stehen unter `portal.areas`.
 
 Pflicht sind `name` und `url` (fehlt eins, schlägt `helm template` mit klarer Meldung fehl).
 Argo CD rendert den Chart neu, die Checksumme der Konfiguration ändert sich, die Pods rollen neu.
@@ -65,14 +71,42 @@ selbst betriebenes Argo CD).
 
 Das Image ist öffentlich, ein Pull-Secret ist nicht nötig.
 
+## Anmeldung
+
+Der Server liefert Seite und App-Liste nur an angemeldete Nutzer aus. Passwörter sind als
+scrypt-Hash gespeichert, Sitzungen gelten 12 Stunden. Die Rolle `admin` hat bisher keine
+zusätzlichen Rechte.
+
+Alles Geheime liegt in `.auth/` und **darf nicht committet werden** (steht in `.gitignore`):
+`users.json` (Hashes), `session-key` und `zugangsdaten.json` (Passwörter im Klartext, nur lokal).
+
+```powershell
+python server/users.py add mila            # anlegen oder Passwort neu setzen
+python server/users.py add chefin --admin
+python server/users.py remove mila
+```
+
+Im Cluster kommen Nutzer und Schlüssel aus einem Secret, das **vor dem ersten Deployment** mit
+Anmeldung angelegt werden muss:
+
+```powershell
+kubectl -n app-portal create secret generic app-portal-auth --from-file=users.json=.auth/users.json --from-file=session-key=.auth/session-key
+```
+
 ## Lokal
 
 ```powershell
-docker build -t app-portal .
-docker run --rm -p 8080:8080 app-portal
+python server/server.py
 ```
 
-→ http://localhost:8080 (nutzt `web/config/apps.json` als Dev-Konfiguration).
+Oder als Container:
+
+```powershell
+docker build -t app-portal .
+docker run --rm -p 8097:8080 -v "${PWD}/.auth:/etc/portal-auth:ro" app-portal
+```
+
+→ http://localhost:8097 (nutzt `web/config/apps.json` als Dev-Konfiguration).
 
 Chart prüfen:
 

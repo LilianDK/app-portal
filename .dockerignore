@@ -3,3 +3,5 @@
 charts
 argocd
 *.md
+.auth
+**/__pycache__

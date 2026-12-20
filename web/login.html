@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anmelden · LDK-Portal-Experimentell</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top"><span class="brand">LDK-Portal-Experimentell</span></header>
+  <div class="moon" aria-hidden="true"><div class="globe"></div></div>
+  <main class="login">
+    <form class="login-box" method="post" action="/login">
+      <h1>Anmelden</h1>
+      <!--error-->
+      <label for="username">Benutzername</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+      <label for="password">Passwort</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Anmelden</button>
+    </form>
+  </main>
+</body>
+</html>

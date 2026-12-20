@@ -1,11 +1,28 @@
 {
-  "title": "App Portal",
+  "title": "LDK-Portal-Experimentell",
   "heading": "Deine Anwendungen",
   "subtitle": "Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.",
   "version": "local dev",
+  "areas": [
+    { "name": "ARC" },
+    {
+      "name": "F14",
+      "tree": {
+        "branches": ["Office Assistance", "Dev Assistance"],
+        "levels": [
+          { "name": "Wahrnehmung", "description": "Daten und Signale erfassen" },
+          { "name": "Verständnis", "description": "Zusammenhänge erkennen" },
+          { "name": "Projektion", "description": "Entwicklungen vorhersehen" }
+        ]
+      }
+    }
+  ],
   "apps": [
     {
       "name": "bloodhound",
+      "area": "F14",
+      "branch": "Dev Assistance",
+      "level": 2,
       "description": "Entscheidungen, Risiken und Konflikte über Meeting-Protokolle verfolgen (lokales LLM)",
       "url": "https://bloodhound.example.com",
       "category": "Wissen",
@@ -14,6 +31,9 @@
     },
     {
       "name": "quackflow",
+      "area": "F14",
+      "branch": "Office Assistance",
+      "level": 1,
       "description": "PDF-Extraktion mit On-Prem-LLM, Ergebnisse als Tabelle und Excel",
       "url": "https://quackflow.example.com",
       "category": "Dokumente",
@@ -22,6 +42,7 @@
     },
     {
       "name": "hornet",
+      "area": "ARC",
       "description": "Projektreferenzen erfassen, durchsuchen und exportieren",
       "url": "https://hornet.example.com",
       "category": "Wissen",
@@ -29,7 +50,19 @@
       "tags": ["ARC", "referenzen"]
     },
     {
+      "name": "firefly",
+      "area": "ARC",
+      "description": "Mitarbeiterprofile im Europass-Format pflegen, mit Lebenslauf-Vorschau und Import aus PDF und Word",
+      "url": "https://firefly.example.com",
+      "category": "Wissen",
+      "color": "#0090ff",
+      "tags": ["ARC", "profile", "lebenslauf", "europass", "llm"]
+    },
+    {
       "name": "shellSniffer",
+      "area": "F14",
+      "branch": "Dev Assistance",
+      "level": 2,
       "description": "Shell-Befehle samt Ausgabe aufzeichnen, durchsuchen und dokumentieren",
       "url": "http://localhost:8000",
       "category": "Tools",
