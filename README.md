@@ -86,8 +86,32 @@ python server/users.py add chefin --admin
 python server/users.py remove mila
 ```
 
-Im Cluster kommen Nutzer und Schlüssel aus einem Secret, das **vor dem ersten Deployment** mit
-Anmeldung angelegt werden muss:
+Jeder dieser Aufrufe schreibt außerdem `.auth/argo-users.txt`: Namen, Rollen und Hashes als eine
+Zeile für Argo CD. `python server/users.py list` erzeugt die Datei, ohne etwas zu ändern.
+
+### Nutzer in den Cluster bringen, nur mit Argo CD
+
+Der Chart legt das Secret selbst an, sobald der Parameter `auth.users` gesetzt ist:
+
+1. `.auth/argo-users.txt` öffnen und den ganzen Inhalt kopieren (eine lange Zeile, beginnt mit `eyJ`).
+2. In Argo CD die Anwendung `app-portal` öffnen und oben links auf *Details* (je nach Version *App Details*) klicken.
+3. Reiter *Parameters* öffnen, *Edit* klicken.
+4. Bei `auth.users` den kopierten Text einfügen und mit *Save* speichern.
+5. Argo CD synct von selbst, sonst *Sync* klicken. Danach sind Secret `app-portal-users` und ein neuer Pod da.
+
+Neue Nutzer oder Passwörter: `users.py` aufrufen und die Schritte mit dem neuen Inhalt wiederholen.
+
+Gut zu wissen:
+
+* Wer die Anwendung in Argo CD lesen darf, kann den Parameter und damit Namen und Hashes sehen. Die Passwörter
+  selbst stehen nicht darin.
+* Das Portal läuft auf diesem Weg mit einer Instanz. Den Sitzungsschlüssel erzeugt sie beim Start, nach
+  einem Neustart müssen sich alle neu anmelden.
+* Der Parameter gehört nur in Argo CD, **nie in eine Datei in Git**.
+
+### Alternative mit kubectl
+
+Bleibt `auth.users` leer, erwartet der Chart ein vorhandenes Secret (`auth.existingSecret`):
 
 ```powershell
 kubectl -n app-portal create secret generic app-portal-auth --from-file=users.json=.auth/users.json --from-file=session-key=.auth/session-key

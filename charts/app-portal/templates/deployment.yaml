@@ -5,7 +5,7 @@ metadata:
   labels:
     {{- include "app-portal.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.replicaCount }}
+  replicas: {{ if .Values.auth.users }}1{{ else }}{{ .Values.replicaCount }}{{ end }}
   selector:
     matchLabels:
       {{- include "app-portal.selectorLabels" . | nindent 6 }}
@@ -55,10 +55,10 @@ spec:
         - name: config
           configMap:
             name: {{ include "app-portal.fullname" . }}-config
-        # Nutzer und Sitzungsschlüssel, siehe README. Fehlt das Secret, starten die Pods nicht.
+        # Nutzer, siehe README. Fehlt das Secret, starten die Pods nicht.
         - name: auth
           secret:
-            secretName: {{ .Values.auth.existingSecret }}
+            secretName: {{ if .Values.auth.users }}{{ include "app-portal.fullname" . }}-users{{ else }}{{ .Values.auth.existingSecret }}{{ end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

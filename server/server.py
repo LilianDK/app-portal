@@ -1,7 +1,7 @@
 """Liefert das Portal aus, aber nur an angemeldete Nutzer.
 
 Umgebungsvariablen:
-  PORTAL_AUTH_DIR  Verzeichnis mit users.json und session-key (Standard: .auth im Repo)
+  PORTAL_AUTH_DIR  Verzeichnis mit users.json und optional session-key (Standard: .auth im Repo)
   PORTAL_HOST      Standard 127.0.0.1, im Container 0.0.0.0
   PORTAL_PORT      Standard 8097, im Container 8080
 """

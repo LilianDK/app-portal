@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import threading
 import time
 from pathlib import Path
@@ -31,7 +32,9 @@ class Auth:
 
     def __init__(self, directory: Path):
         self.users_file = directory / "users.json"
-        self.key = (directory / "session-key").read_text().strip().encode()
+        key_file = directory / "session-key"
+        # Ohne Datei gilt ein zufälliger Schlüssel bis zum Neustart (nur bei genau einer Instanz sinnvoll)
+        self.key = (key_file.read_text().strip() if key_file.exists() else secrets.token_hex(32)).encode()
         if len(self.key) < 32:
             raise SystemExit("session-key ist zu kurz (mindestens 32 Zeichen)")
         self.users()  # bei fehlender oder kaputter Datei gleich beim Start abbrechen
