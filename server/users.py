@@ -5,8 +5,10 @@
   python server/users.py list
 
 Neue Passwörter werden zufällig erzeugt und stehen in .auth/zugangsdaten.json.
+Jeder Aufruf schreibt außerdem .auth/argo-users.txt, den Wert für den Argo-Parameter auth.users.
 """
 
+import base64
 import json
 import secrets
 import sys
@@ -16,6 +18,7 @@ from auth import hash_password
 
 AUTH = Path(__file__).resolve().parent.parent / ".auth"
 USERS, PASSWORDS, KEY = AUTH / "users.json", AUTH / "zugangsdaten.json", AUTH / "session-key"
+ARGO = AUTH / "argo-users.txt"
 
 
 def load(file):
@@ -24,6 +27,13 @@ def load(file):
 
 def save(file, data):
     file.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def argo_value(users):
+    """users.json als eine Zeile Base64. Argo CD würde die $ in den Hashes sonst als Variablen ersetzen."""
+    data = json.dumps(users, separators=(",", ":"))
+    data += " " * (-len(data) % 3)  # vermeidet = am Ende
+    return base64.b64encode(data.encode()).decode()
 
 
 def main(args):
@@ -49,6 +59,7 @@ def main(args):
         print(f"{name}: {'angelegt' if args[0] == 'add' else 'entfernt'}")
     else:
         sys.exit(__doc__)
+    ARGO.write_text(argo_value(users))
 
 
 if __name__ == "__main__":

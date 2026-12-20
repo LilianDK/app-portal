@@ -17,3 +17,23 @@ jobs:
         run: helm lint charts/app-portal -f charts/app-portal/values-prod.yaml --strict
       - name: helm template
         run: helm template app-portal charts/app-portal -f charts/app-portal/values-prod.yaml > /dev/null
+      - name: Nutzer aus auth.users landen im Secret
+        run: |
+          python3 - <<'PY'
+          import base64, json, subprocess, sys, yaml
+          sys.path.insert(0, "server")
+          from users import argo_value
+          users = {"probe": {"role": "user", "hash": "00$ff"}}
+          def render(value):
+              return subprocess.run(["helm", "template", "app-portal", "charts/app-portal", "-f", "charts/app-portal/values-prod.yaml",
+                                     "--set", f"auth.users={value}"], capture_output=True, text=True)
+          docs = {d["kind"]: d for d in yaml.safe_load_all(render(argo_value(users)).stdout) if d}
+          assert json.loads(base64.b64decode(docs["Secret"]["data"]["users.json"])) == users
+          spec = docs["Deployment"]["spec"]
+          assert spec["replicas"] == 1
+          mounted = [v["secret"]["secretName"] for v in spec["template"]["spec"]["volumes"] if "secret" in v]
+          assert mounted == [docs["Secret"]["metadata"]["name"]]
+          plain = {d["kind"]: d for d in yaml.safe_load_all(render("").stdout) if d}
+          assert "Secret" not in plain and plain["Deployment"]["spec"]["replicas"] == 2
+          assert render("kaputt").returncode != 0
+          PY

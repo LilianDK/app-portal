@@ -27,9 +27,12 @@ apps:
     url: https://example.com
     category: Allgemein
 
-# Secret mit users.json und session-key für die Anmeldung. Wird von Hand angelegt (README),
-# weil das Repo öffentlich ist.
+# Nutzer für die Anmeldung, zwei Wege (README, Abschnitt Anmeldung). Nie in Git eintragen, das Repo ist öffentlich.
 auth:
+  # Weg 1: Inhalt von .auth/argo-users.txt, in Argo CD als Parameter setzen. Der Chart legt das Secret
+  # dann selbst an und startet eine einzige Instanz, weil jede ihren eigenen Sitzungsschlüssel erzeugt.
+  users: ""
+  # Weg 2 (auth.users leer): vorhandenes Secret mit users.json und session-key
   existingSecret: app-portal-auth
 
 # Externer Zugriff läuft über HTTPRoute/ListenerSet der Plattform (Gateway API),
