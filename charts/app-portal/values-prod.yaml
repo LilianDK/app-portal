@@ -4,7 +4,7 @@
 # image.tag wird vom CI-Workflow automatisch gesetzt.
 
 image:
-  tag: sha-b50a7e7
+  tag: sha-2950739
 portal:
   title: LDK-Portal-Experimentell
   heading: Deine Anwendungen
