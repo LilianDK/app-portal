@@ -12,17 +12,25 @@ replicaCount: 2
 
 # Texte im Kopf der Seite
 portal:
-  title: App Portal
+  title: LDK-Portal-Experimentell
   heading: Deine Anwendungen
   subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
+  # Optional: Bereiche (name, description, tree) für den Startbildschirm. Leer = direkt zur App-Liste.
+  # tree (branches, levels) zeigt den Bereich als Skill Tree, Beispiel in values-prod.yaml.
+  areas: []
 
 # Kacheln im Portal. Pflicht: name, url.
-# Optional: description, category, color, icon (Bild-URL), tags, newTab (Standard true)
+# Optional: area (Name eines Bereichs; Pflicht, wenn portal.areas gesetzt ist), branch und level (Platz im Skill Tree des Bereichs), description, category, color, icon (Bild-URL), tags, newTab (Standard true)
 apps:
   - name: Beispiel
     description: Diese Liste in values-prod.yaml überschreiben
     url: https://example.com
     category: Allgemein
+
+# Secret mit users.json und session-key für die Anmeldung. Wird von Hand angelegt (README),
+# weil das Repo öffentlich ist.
+auth:
+  existingSecret: app-portal-auth
 
 # Externer Zugriff läuft über HTTPRoute/ListenerSet der Plattform (Gateway API),
 # die auf diesen Service zeigt.
@@ -34,7 +42,7 @@ resources:
     cpu: 10m
     memory: 32Mi
   limits:
-    memory: 64Mi
+    memory: 128Mi
 
 nodeSelector: {}
 tolerations: []

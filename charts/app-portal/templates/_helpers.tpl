@@ -25,6 +25,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
       "heading" .Values.portal.heading
       "subtitle" .Values.portal.subtitle
       "version" (toString .Values.image.tag)
+      "areas" .Values.portal.areas
       "apps" .Values.apps -}}
 {{- toPrettyJson $cfg -}}
 {{- end -}}

@@ -46,16 +46,19 @@ spec:
             capabilities: { drop: ["ALL"] }
           volumeMounts:
             - name: config
-              mountPath: /usr/share/nginx/html/config
+              mountPath: /srv/web/config
               readOnly: true
-            - name: tmp
-              mountPath: /tmp
+            - name: auth
+              mountPath: /etc/portal-auth
+              readOnly: true
       volumes:
         - name: config
           configMap:
             name: {{ include "app-portal.fullname" . }}-config
-        - name: tmp
-          emptyDir: {}
+        # Nutzer und Sitzungsschlüssel, siehe README. Fehlt das Secret, starten die Pods nicht.
+        - name: auth
+          secret:
+            secretName: {{ .Values.auth.existingSecret }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

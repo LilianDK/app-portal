@@ -3,24 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>App Portal</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b8cff'/><path d='M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM17 17h6v6h-6z' fill='white'/></svg>">
+  <title>LDK-Portal-Experimentell</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM17 17h6v6h-6z"/></svg>
-      <span id="portal-title">App Portal</span>
-    </div>
-    <label class="search">
+    <a class="brand" href="#" aria-label="Zur Startseite">
+      <span id="portal-title">LDK-Portal-Experimentell</span>
+    </a>
+    <p class="area" id="area" hidden><span id="area-name"></span> <a href="#">Bereich wechseln</a></p>
+    <label class="search" id="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Anwendung suchen …" autocomplete="off" aria-label="Anwendung suchen">
       <kbd>/</kbd>
     </label>
+    <form class="account" id="account" method="post" action="/logout" hidden>
+      <span id="account-name"></span>
+      <button type="submit">Abmelden</button>
+    </form>
   </header>
 
-  <main>
+  <div class="moon" aria-hidden="true"><div class="globe"></div></div>
+
+  <div class="stage">
+  <nav class="start" id="start" aria-label="Bereich wählen" hidden>
+  </nav>
+
+  <main id="main" hidden>
     <section class="intro">
       <h1 id="portal-heading">Deine Anwendungen</h1>
       <p id="portal-subtitle">Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.</p>
@@ -29,12 +39,14 @@
     <nav class="filters" id="filters" aria-label="Kategorien"></nav>
 
     <section class="grid" id="grid" aria-live="polite"></section>
+    <section class="tree" id="tree" hidden></section>
     <p class="empty" id="empty" hidden>Keine Anwendung gefunden.</p>
   </main>
 
   <footer class="foot">
     <span id="version"></span>
   </footer>
+  </div>
 
   <template id="card-tpl">
     <a class="card" target="_blank" rel="noopener">
@@ -42,8 +54,8 @@
       <div class="body">
         <h2></h2>
         <p></p>
+        <span class="tag"></span>
       </div>
-      <span class="tag"></span>
       <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
     </a>
   </template>
