@@ -13,7 +13,6 @@ import signal
 import sys
 import threading
 import time
-from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -73,11 +72,13 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(status, page.replace("<!--error-->", note).encode(), "text/html; charset=utf-8")
 
     def user(self):
-        try:
-            cookie = SimpleCookie(self.headers.get("Cookie", "")).get(COOKIE)
-        except CookieError:
-            return None
-        return auth.read_session(cookie.value) if cookie else None
+        # Selbst zerlegen statt SimpleCookie: Das bricht bei einem fremden Cookie mit Leerzeichen oder
+        # JSON-Wert (andere Apps auf derselben Domain) still ab und verliert dann auch die Sitzung.
+        for part in self.headers.get("Cookie", "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == COOKIE and value:
+                return auth.read_session(value.strip('"'))
+        return None
 
     def cookie(self, value, max_age):
         secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
