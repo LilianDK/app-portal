@@ -4,7 +4,29 @@
   "subtitle": "Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.",
   "version": "local dev",
   "areas": [
-    { "name": "ARC" },
+    {
+      "name": "ARC",
+      "flow": {
+        "levels": [{ "name": "Wahrnehmung" }, { "name": "Verständnis" }, { "name": "Projektion" }],
+        "phases": [
+          {
+            "name": "Inception & Qualification",
+            "steps": [
+              { "name": "Identify tenders / collect information", "sa": 1, "planned": ["scopeHive"], "split": ["RFI", "RFP"] },
+              { "id": "01", "name": "Break down RFx structure", "sa": 2 },
+              { "id": "02", "name": "Extract and summarize necessary decision information", "sa": 2, "planned": ["probe"] },
+              { "id": "03", "name": "Compare with capability matrix, partner landscape, references, strategy", "sa": 2, "planned": ["rocketeer"] },
+              { "id": "04", "name": "Utility Value Analysis", "sa": 2, "planned": ["surveyor"] }
+            ],
+            "gates": [{ "name": "DG01", "label": "Go" }, { "name": "DG02", "label": "Bid/NoBid" }]
+          },
+          { "name": "Angebotserstellung", "gates": [{ "name": "DG03", "label": "Bid Approval" }] },
+          { "name": "Angebotsaktivierung" },
+          { "name": "Angebots-/Vertragsverhandlung", "gates": [{ "name": "DG04", "label": "Bid Approval" }] },
+          { "name": "Auftrag" }
+        ]
+      }
+    },
     {
       "name": "F14",
       "tree": {
@@ -43,6 +65,7 @@
     {
       "name": "hornet",
       "area": "ARC",
+      "uses": ["03"],
       "description": "Projektreferenzen erfassen, durchsuchen und exportieren",
       "url": "https://hornet.example.com",
       "category": "Wissen",
@@ -52,6 +75,7 @@
     {
       "name": "firefly",
       "area": "ARC",
+      "uses": ["03"],
       "description": "Mitarbeiterprofile im Europass-Format pflegen, mit Lebenslauf-Vorschau und Import aus PDF und Word",
       "url": "https://firefly.example.com",
       "category": "Wissen",

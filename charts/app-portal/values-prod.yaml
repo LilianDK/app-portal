@@ -13,6 +13,53 @@ portal:
   # ohne "area" erscheint eine App nicht.
   areas:
     - name: ARC
+      # Prozesslinie: Phasen von links nach rechts, Schritte als Stationen auf der Hauptlinie,
+      # Decision Gates ("gates") als Sechsecke. Apps zeigen als Planeten auf ihren Schritt
+      # ("phase" + "step" = id oder Name des Schritts), Apps für mehrere Schritte nennen sie unter "uses".
+      # "sa" ordnet den Schritt einer Ebene der Situation Awareness zu (Klammer unter der Linie),
+      # "planned" zeigt noch fehlende Apps als blasse Planeten, "split" eine Weiche nach dem Schritt.
+      flow:
+        levels:
+          - name: Wahrnehmung
+          - name: Verständnis
+          - name: Projektion
+        phases:
+          - name: Inception & Qualification
+            steps:
+              - name: Identify tenders / collect information
+                sa: 1
+                planned: [scopeHive]
+                split: [RFI, RFP]
+              - id: "01"
+                name: Break down RFx structure
+                sa: 2
+              - id: "02"
+                name: Extract and summarize necessary decision information
+                sa: 2
+                planned: [probe]
+              - id: "03"
+                name: Compare with capability matrix, partner landscape, references, strategy
+                sa: 2
+                planned: [rocketeer]
+              - id: "04"
+                name: Utility Value Analysis
+                sa: 2
+                planned: [surveyor]
+            gates:
+              - name: DG01
+                label: Go
+              - name: DG02
+                label: Bid/NoBid
+          - name: Angebotserstellung
+            gates:
+              - name: DG03
+                label: Bid Approval
+          - name: Angebotsaktivierung
+          - name: Angebots-/Vertragsverhandlung
+            gates:
+              - name: DG04
+                label: Bid Approval
+          - name: Auftrag
     - name: F14
       # Skill Tree: ein Ast je Eintrag in "branches", darunter die Ebenen der Situation Awareness
       # (Endsley). Apps ordnen sich mit "branch" (Name des Astes) und "level" (1 bis 3) ein,
@@ -47,6 +94,7 @@ apps:
     tags: [F14, pdf, llm, excel]
   - name: hornet
     area: ARC
+    uses: ["03"]
     description: Projektreferenzen erfassen, durchsuchen und exportieren
     url: https://hornet.example.com
     category: Wissen
@@ -54,6 +102,7 @@ apps:
     tags: [ARC, referenzen]
   - name: firefly
     area: ARC
+    uses: ["03"]
     description: Mitarbeiterprofile im Europass-Format pflegen, mit Lebenslauf-Vorschau und Import aus PDF und Word
     url: https://firefly.example.com
     category: Wissen

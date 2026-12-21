@@ -45,6 +45,17 @@ ergänzen, committen, pushen:
 Fehlt in F14 `branch` oder `level`, steht die App unter dem Baum bei „Noch nicht eingeordnet“.
 Äste und Ebenen selbst stehen unter `portal.areas`.
 
+In ARC liegt die App auf der Prozesslinie (Phasen von links nach rechts) und zeigt als Planet auf ihren Schritt:
+
+```yaml
+    phase: Inception & Qualification   # nur ARC: Phase, in der der Schritt liegt
+    step: "02"                         # nur ARC: id oder Name des Schritts
+    uses: ["03"]                       # nur ARC, statt phase/step: App für mehrere Schritte, steht weiter außen
+```
+
+Phasen, Schritte, Decision Gates und noch geplante Apps (`planned`) stehen unter `portal.areas` → `flow`.
+Ist eine geplante App freigeschaltet, reicht der Eintrag unter `apps:`, ihr blasser Platzhalter verschwindet dann von selbst.
+
 Pflicht sind `name` und `url` (fehlt eins, schlägt `helm template` mit klarer Meldung fehl).
 Argo CD rendert den Chart neu, die Checksumme der Konfiguration ändert sich, die Pods rollen neu.
 

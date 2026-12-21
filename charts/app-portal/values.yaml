@@ -16,11 +16,12 @@ portal:
   heading: Deine Anwendungen
   subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
   # Optional: Bereiche (name, description, tree) für den Startbildschirm. Leer = direkt zur App-Liste.
-  # tree (branches, levels) zeigt den Bereich als Skill Tree, Beispiel in values-prod.yaml.
+  # tree (branches, levels) zeigt den Bereich als Skill Tree, flow (phases, levels) als Prozesslinie,
+  # Beispiele in values-prod.yaml.
   areas: []
 
 # Kacheln im Portal. Pflicht: name, url.
-# Optional: area (Name eines Bereichs; Pflicht, wenn portal.areas gesetzt ist), branch und level (Platz im Skill Tree des Bereichs), description, category, color, icon (Bild-URL), tags, newTab (Standard true)
+# Optional: area (Name eines Bereichs; Pflicht, wenn portal.areas gesetzt ist), branch und level (Platz im Skill Tree des Bereichs), phase und step bzw. uses (Platz auf der Prozesslinie), description, category, color, icon (Bild-URL), tags, newTab (Standard true)
 apps:
   - name: Beispiel
     description: Diese Liste in values-prod.yaml überschreiben
