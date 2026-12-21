@@ -328,7 +328,8 @@ main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 40px cl
   font: 14px var(--mono);
   overflow: hidden;
 }
-.icon img { width: 26px; height: 26px; object-fit: contain; }
+.icon:has(img) { width: 60px; }   /* Logos sind oft breiter als hoch */
+.icon img { width: 52px; height: 38px; object-fit: contain; }
 
 .body { min-width: 0; padding-right: 18px; }
 .body h2 { margin: 0 0 2px; font-size: 16px; font-weight: 620; }

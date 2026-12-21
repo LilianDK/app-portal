@@ -47,6 +47,7 @@
       "level": 2,
       "description": "Entscheidungen, Risiken und Konflikte über Meeting-Protokolle verfolgen (lokales LLM)",
       "url": "https://bloodhound.example.com",
+      "icon": "img/apps/bloodhound.svg",
       "category": "Wissen",
       "color": "#e5484d",
       "tags": ["F14", "meetings", "llm", "timeline"]

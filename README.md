@@ -38,7 +38,7 @@ ergänzen, committen, pushen:
     level: 1                     # nur F14: 1 Wahrnehmung, 2 Verständnis, 3 Projektion
     category: Tools
     color: "#f5a524"
-    icon: https://…/logo.svg     # optional, sonst Initialen
+    icon: img/apps/firefly.svg   # optional, sonst Initialen: Datei aus web/img/apps/ (auch animiertes SVG) oder https-URL
     tags: [finance]              # optional, für die Suche
 ```
 
