@@ -8,6 +8,7 @@
 (async function () {
   const grid = document.getElementById("grid");
   const tree = document.getElementById("tree");
+  const flow = document.getElementById("flow");
   const empty = document.getElementById("empty");
   const filters = document.getElementById("filters");
   const q = document.getElementById("q");
@@ -80,7 +81,7 @@
       });
       return b;
     }));
-    filters.hidden = categories.length <= 2 || Boolean(area && area.tree);
+    filters.hidden = categories.length <= 2 || Boolean(area && (area.tree || area.flow));
   }
 
   // Lage der Ansichten nebeneinander: erster Bereich links (-1), Startseite in der Mitte (0), Rest rechts (1)
@@ -214,26 +215,218 @@
   }
   new ResizeObserver(drawLines).observe(tree);
 
+  // Prozess (z. B. ARC): eine Hauptlinie von links nach rechts durch die Phasen. Schritte sind Stationen
+  // auf der Linie, Decision Gates Sechsecke. Apps kreisen als Planeten darüber und zeigen auf ihren
+  // Schritt ("step"), Apps für mehrere Schritte ("uses") stehen weiter außen. "planned" an einem
+  // Schritt zeigt noch fehlende Apps als blasse Planeten.
+  const svgNS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+
+  function planet(app, x, y, matches) {
+    const planned = typeof app === "string";
+    const name = planned ? app : app.name;
+    const node = document.createElement(planned ? "div" : "a");
+    node.className = "planet" + (planned ? " planned" : "");
+    node.style.left = x + "%";
+    node.style.top = y + "px";
+    const core = el("span", "core");
+    if (!planned && app.icon) {
+      const img = document.createElement("img");
+      img.src = app.icon;
+      img.alt = "";
+      img.onerror = () => { core.textContent = initials(name); };
+      core.appendChild(img);
+    } else {
+      core.textContent = initials(name);
+    }
+    node.append(el("span", "orbit", el("i")), core, el("span", "pname", name),
+      el("span", "ptag", planned ? "geplant" : app.category || ""));
+    if (planned) {
+      node.title = name + ": geplant, noch nicht freigeschaltet";
+      const term = q.value.trim().toLowerCase();
+      node.classList.toggle("dim", Boolean(term) && !name.toLowerCase().includes(term));
+    } else {
+      node.href = app.url;
+      if (app.newTab !== false) { node.target = "_blank"; node.rel = "noopener"; }
+      if (app.color) node.style.setProperty("--c", app.color);
+      node.title = app.description || "";
+      node.classList.toggle("dim", !matches.includes(app));
+    }
+    return node;
+  }
+
+  function renderFlow(matches) {
+    const { phases = [], levels = [] } = area.flow;
+    const mine = apps.filter(inArea);
+    const H = 600, LINE = 380, NEAR = 250, FAR = 105, LABEL = LINE + 24, SA = 548;
+    const STEP = 1.7, GATE = 1.3, PAD = 0.5, LEFT = 2, RIGHT = 97;
+    // Leere Phasen bekommen so viel Platz, wie ihr längstes Wort braucht
+    const longest = (text) => Math.max(...String(text).split(/[\s/-]+/).map((w) => w.length));
+    const slotsOf = (p) => {
+      const gates = (p.gates || []).map((g) => ({ kind: "gate", w: GATE, gate: g }));
+      const steps = p.steps || [];
+      return steps.length
+        ? [{ w: PAD / 2 }, ...steps.map((s) => ({ kind: "step", w: STEP, step: s })), ...gates, { w: PAD / 2 }]
+        : [{ kind: "empty", w: Math.max(2, longest(p.name) * 0.15) }, ...gates];
+    };
+    const layout = phases.map(slotsOf);
+    const total = layout.flat().reduce((sum, s) => sum + s.w, 0) || 1;
+    const unit = (RIGHT - LEFT) / total;
+
+    const lines = svg("svg", { class: "flow-lines", "aria-hidden": "true" });
+    const nodes = [];
+    const stations = new Map();   // Schlüssel ("01" oder Name) -> Station
+    const segments = [];
+    let cursor = LEFT;
+    phases.forEach((p, i) => {
+      const seg = { phase: p, from: cursor, stations: [] };
+      for (const slot of layout[i]) {
+        const x = cursor + (slot.w * unit) / 2;
+        if (slot.kind === "step") {
+          const st = { x, step: slot.step, phase: p, index: seg.stations.length };
+          seg.stations.push(st);
+          for (const key of [slot.step.id, slot.step.name]) if (key != null) stations.set(String(key), st);
+        } else if (slot.kind === "gate") {
+          nodes.push(Object.assign(el("div", "gate", el("strong", "", slot.gate.name), slot.gate.label && el("small", "", slot.gate.label)),
+            { style: `left:${x}%;top:${LINE}px` }));
+        } else if (slot.kind === "empty") {
+          nodes.push(Object.assign(el("div", "locked", "Noch nicht freigeschaltet"), { style: `left:${x}%;top:${LABEL + 6}px;width:${slot.w * unit - 1}%` }));
+        }
+        cursor += slot.w * unit;
+      }
+      seg.to = cursor;
+      segments.push(seg);
+    });
+    const gap = STEP * unit;      // Abstand zweier Stationen in Prozent
+
+    // Phasen: Name oben, gestrichelte Grenze dazwischen
+    segments.forEach((seg, i) => {
+      const head = el("h3", "phase-name", el("b", "", String(i + 1).padStart(2, "0")), el("span", "", seg.phase.name.replace(/\//g, "/\u200b")));
+      head.style.left = (seg.from + seg.to) / 2 + "%";
+      head.style.width = seg.to - seg.from - 1 + "%";
+      if (!seg.stations.length) head.classList.add("quiet");
+      nodes.push(head);
+      if (i > 0) lines.append(svg("line", { class: "border", x1: seg.from + "%", x2: seg.from + "%", y1: 0, y2: H }));
+    });
+
+    // Hauptlinie: durchgezogen, soweit es Schritte gibt, danach gestrichelt
+    const active = segments.filter((s) => s.stations.length);
+    const end = active.length ? active[active.length - 1].to : LEFT;
+    lines.append(
+      svg("line", { class: "main", x1: LEFT + "%", x2: end + "%", y1: LINE, y2: LINE }),
+      svg("line", { class: "main pulse", x1: LEFT + "%", x2: end + "%", y1: LINE, y2: LINE }),
+      svg("line", { class: "main open", x1: end + "%", x2: RIGHT + "%", y1: LINE, y2: LINE }));
+    nodes.push(Object.assign(el("div", "head"), { style: `left:${RIGHT}%;top:${LINE}px` }));
+
+    const beam = (x1, y1, x2, y2, cls, color) => {
+      const line = svg("line", { class: "beam " + (cls || ""), x1: x1 + "%", y1, x2: x2 + "%", y2 });
+      if (color) line.style.setProperty("--c", color);
+      lines.append(line);
+    };
+    const placed = new Set();
+    const byStation = new Map();
+    for (const seg of segments) {
+      for (const st of seg.stations) {
+        const s = st.step;
+        const here = mine.filter((a) => a.phase === seg.phase.name && [String(s.id), s.name].includes(String(a.step)));
+        here.forEach((a) => placed.add(a));
+        const taken = new Set(here.map((a) => a.name.toLowerCase()));
+        const orbit = [...here, ...(s.planned || []).map(String).filter((n) => !taken.has(n.toLowerCase()))];
+        byStation.set(st, orbit.length);
+        orbit.forEach((a, k) => {
+          const x = st.x + (k - (orbit.length - 1) / 2) * gap * 0.62;
+          beam(x, NEAR, st.x, LINE, typeof a === "string" ? "open" : "", a.color);
+          nodes.push(planet(a, x, NEAR, matches));
+        });
+        // Station und Beschriftung, abwechselnd versetzt, damit lange Namen Platz haben
+        lines.append(svg("circle", { class: "station" + (orbit.length ? "" : " open"), cx: st.x + "%", cy: LINE, r: 6 }));
+        const label = el("div", "step-label", s.id != null && el("b", "", String(s.id)), el("span", "", s.name));
+        label.style.left = st.x + "%";
+        label.style.top = LABEL + (st.index % 2) * 54 + "px";
+        label.style.width = `calc(${gap * 1.9}% - 8px)`;
+        nodes.push(label);
+        if (s.split) {
+          const next = seg.stations[st.index + 1];
+          const x = next ? (st.x + next.x) / 2 : st.x + gap / 2;
+          const [first, ...rest] = s.split.map(String);
+          nodes.push(Object.assign(el("div", "fork", el("span", "", first), el("i"), el("span", "", rest.join(" / "))), { style: `left:${x}%;top:${LINE}px` }));
+        }
+      }
+      // Ebenen der Situation Awareness als Klammer unter den Schritten
+      let band = null;
+      const close = () => {
+        if (!band) return;
+        const a = band.first.x - gap * 0.45, b = band.last.x + gap * 0.45;
+        lines.append(svg("line", { class: "sa", x1: a + "%", x2: b + "%", y1: SA, y2: SA }),
+          svg("line", { class: "sa", x1: a + "%", x2: a + "%", y1: SA, y2: SA - 10 }), svg("line", { class: "sa", x1: b + "%", x2: b + "%", y1: SA, y2: SA - 10 }));
+        const lvl = levels[band.sa - 1];
+        const tag = el("div", "sa-label", el("b", "", "SA" + band.sa), lvl && el("span", "", lvl.name || lvl));
+        tag.style.left = (a + b) / 2 + "%";
+        tag.style.top = SA + "px";
+        nodes.push(tag);
+        band = null;
+      };
+      for (const st of seg.stations) {
+        const sa = st.step.sa;
+        if (band && band.sa === sa) band.last = st;
+        else { close(); if (sa) band = { sa, first: st, last: st }; }
+      }
+      close();
+    }
+
+    // Apps für mehrere Schritte oder eine ganze Phase: weiter außen, Strahlen zu jedem Ziel
+    const outer = mine.filter((a) => !placed.has(a));
+    const groups = new Map();
+    for (const a of outer) {
+      const targets = (a.uses || []).map((k) => stations.get(String(k))).filter(Boolean);
+      const seg = segments.find((s) => s.phase.name === a.phase) || segments[0];
+      const fallback = seg ? { x: (seg.from + seg.to) / 2, phase: true } : { x: 50, phase: true };
+      const list = targets.length ? targets : [fallback];
+      const key = list.map((t) => t.x).join("|");
+      if (!groups.has(key)) groups.set(key, { list, apps: [] });
+      groups.get(key).apps.push(a);
+    }
+    for (const { list, apps: group } of groups.values()) {
+      const cx = list.reduce((sum, t) => sum + t.x, 0) / list.length;
+      group.forEach((a, k) => {
+        const x = cx + (k - (group.length - 1) / 2) * gap * 1.25;
+        for (const t of list) beam(x, FAR, t.x, LINE, "far");
+        nodes.push(planet(a, x, FAR, matches));
+      });
+    }
+
+    flow.style.height = H + "px";
+    flow.replaceChildren(lines, ...nodes);
+  }
+
   function render() {
     const term = q.value.trim().toLowerCase();
     const list = apps.filter((a) =>
       inArea(a) &&
       (active === "Alle" || a.category === active) &&
-      (!term || [a.name, a.description, a.category, a.branch, ...(a.tags || [])].join(" ").toLowerCase().includes(term))
+      (!term || [a.name, a.description, a.category, a.branch, a.phase, ...(a.tags || [])].join(" ").toLowerCase().includes(term))
     );
     const asTree = Boolean(area && area.tree);
+    const asFlow = Boolean(area && area.flow && !asTree);
     tree.hidden = !asTree;
-    grid.hidden = asTree;
-    grid.replaceChildren(...(asTree ? [] : list.map(card)));
+    flow.parentElement.hidden = !asFlow;
+    grid.hidden = asTree || asFlow;
+    grid.replaceChildren(...(asTree || asFlow ? [] : list.map(card)));
     if (asTree) renderTree(list);
     else tree.replaceChildren();
+    if (asFlow) renderFlow(list);
+    else flow.replaceChildren();
     empty.hidden = list.length > 0;
   }
 
   q.addEventListener("input", render);
   q.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
-      const first = main.querySelector(".card:not(.dim)");
+      const first = main.querySelector(".card:not(.dim), a.planet:not(.dim)");
       if (first) first.click();
     }
     if (e.key === "Escape") { q.value = ""; render(); q.blur(); }
