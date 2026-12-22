@@ -52,6 +52,7 @@ In ARC liegt die App auf der Prozesslinie (Phasen von links nach rechts) und zei
     step: "02"                         # nur ARC: id oder Name des Schritts
     uses: ["03"]                       # nur ARC, statt phase/step: App für mehrere Schritte, steht weiter außen
     free: true                         # nur ARC, statt step/uses: Planet schwebt ohne Linie am rechten Rand seiner Phase ("phase", sonst die erste)
+    effect: radar                      # nur ARC, optional: Signalringe und Radarzeiger statt Mond
 ```
 
 Phasen, Schritte, Decision Gates und noch geplante Apps (`planned`) stehen unter `portal.areas` → `flow`.
