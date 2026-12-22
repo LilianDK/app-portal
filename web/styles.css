@@ -474,7 +474,10 @@ a.planet:focus-visible .orbit { border-style: dashed; border-color: var(--accent
 .planet.planned .orbit i { display: none; }
 .planet.planned .pname { color: var(--muted); font-weight: 400; }
 .planet.dim { opacity: .25; }
+/* Frei schwebend ("free: true"): kein Strahl zur Linie, der Planet treibt sanft auf und ab */
+.planet.free { animation: drift 7s ease-in-out infinite; }
+@keyframes drift { 50% { translate: 0 -8px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .planet .orbit, .flow-lines .pulse { animation: none; }
+  .planet .orbit, .planet.free, .flow-lines .pulse { animation: none; }
 }

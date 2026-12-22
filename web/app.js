@@ -378,25 +378,33 @@
       close();
     }
 
-    // Apps für mehrere Schritte oder eine ganze Phase: weiter außen, Strahlen zu jedem Ziel
+    // Apps für mehrere Schritte oder eine ganze Phase: weiter außen, Strahlen zu jedem Ziel.
+    // "free: true" schwebt ohne Strahl am rechten Rand seiner Phase ("phase", sonst die erste).
     const outer = mine.filter((a) => !placed.has(a));
     const groups = new Map();
     for (const a of outer) {
-      const targets = (a.uses || []).map((k) => stations.get(String(k))).filter(Boolean);
+      const targets = a.free ? [] : (a.uses || []).map((k) => stations.get(String(k))).filter(Boolean);
       const seg = segments.find((s) => s.phase.name === a.phase) || segments[0];
-      const fallback = seg ? { x: (seg.from + seg.to) / 2, phase: true } : { x: 50, phase: true };
+      const fallback = !seg ? { x: 50 } : { x: a.free ? seg.to - gap : (seg.from + seg.to) / 2 };
       const list = targets.length ? targets : [fallback];
-      const key = list.map((t) => t.x).join("|");
-      if (!groups.has(key)) groups.set(key, { list, apps: [] });
+      const key = (a.free ? "free|" : "") + list.map((t) => t.x).join("|");
+      if (!groups.has(key)) groups.set(key, { list, free: Boolean(a.free), apps: [] });
       groups.get(key).apps.push(a);
     }
-    for (const { list, apps: group } of groups.values()) {
+    const far = [];
+    for (const { list, free, apps: group } of groups.values()) {
       const cx = list.reduce((sum, t) => sum + t.x, 0) / list.length;
-      group.forEach((a, k) => {
-        const x = cx + (k - (group.length - 1) / 2) * gap * 1.25;
-        for (const t of list) beam(x, FAR, t.x, LINE, "far");
-        nodes.push(planet(a, x, FAR, matches));
-      });
+      // Freie Planeten reihen sich vom Rand der Phase nach links auf
+      group.forEach((a, k) => far.push({ a, free, list, x: free ? cx - k * gap * 1.25 : cx + (k - (group.length - 1) / 2) * gap * 1.25 }));
+    }
+    // Planeten in dieser Reihe dürfen sich nicht überdecken: zu nahe rücken nach rechts
+    far.sort((p, q) => p.x - q.x);
+    far.forEach((p, i) => { if (i) p.x = Math.max(p.x, far[i - 1].x + gap * 1.25); });
+    for (const { a, free, list, x } of far) {
+      if (!free) for (const t of list) beam(x, FAR, t.x, LINE, "far");
+      const node = planet(a, x, FAR, matches);
+      if (free) node.classList.add("free");
+      nodes.push(node);
     }
 
     flow.style.height = H + "px";
