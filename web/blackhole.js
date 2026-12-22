@@ -1,72 +1,75 @@
-// Schwarzes Loch unter dem Mond: WebGL-Shader, der Lichtstrahlen um das Loch biegt.
-// Die Akkretionsscheibe erscheint dadurch über und unter dem Kern, dazu ein schmaler Lichtring
-// und ein gekrümmtes Blaupausenraster, das zum Rand hin durchsichtig wird und so in das
-// Raster der Seite übergeht. Ohne WebGL bleibt nur die Beschriftung stehen.
+// Schwarzes Loch unter dem Mond, genau von vorn: schwarzer Kern, der weich ins Dunkle ausläuft, schmaler Lichtring,
+// blauer Nebel, ein Staubwirbel mit funkelnden Punkten in Weiß und Gold, Lichtbögen, die sich ins Loch ziehen,
+// und ein Blaupausenraster, das sich um das Loch krümmt. Zum Rand hin wird alles durchsichtig und geht
+// so in das Raster der Seite über. Ohne WebGL bleibt nur die Beschriftung stehen.
 export function startBlackHole(canvas) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) { canvas.hidden = true; return; }
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision highp float;
 uniform vec2 R; uniform float T;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-// Raster und Sterne aus der abgelenkten Blickrichtung, vorab mit Deckkraft multipliziert
-vec4 sky(vec3 d,float fade){
- vec2 u=d.xy/max(abs(d.z),.15)*7.;
- vec2 g=abs(fract(u)-.5);
- float l=smoothstep(.46,.5,max(g.x,g.y));
- vec2 s=u*2.3,q=floor(s);float h=hash(q);
- float st=h>.9?smoothstep(.09,.0,length(fract(s)-.5))*(.6+.4*sin(T*1.5+h*90.)):0.;
- float a=clamp(l*.38+st,0.,1.)*fade*(d.z<0.?1.:.6);
- return vec4(mix(vec3(.43,.86,1.),vec3(.55,.95,1.),st)*a,a);}
-vec4 disk(vec3 p,vec3 v){
- float r=length(p.xz);
- float e=smoothstep(2.5,3.1,r)*smoothstep(8.2,4.2,r);
- if(e<=0.) return vec4(0.);
- float a=atan(p.z,p.x);
- float n=0.;
- for(int k=0;k<2;k++){
-  float ph=fract(T*.05+float(k)*.5);
-  float an=a+(ph-.5)*20.*2.6/pow(r,1.5);
-  vec2 q=vec2(cos(an),sin(an))*1.6;
-  float m=noise(vec2(r*5.,0.)+q*1.3+float(k)*17.)*.6+noise(vec2(r*13.,3.)+q*2.5)*.4;
-  n+=m*(1.-abs(2.*ph-1.));}
- vec3 dir=normalize(vec3(-p.z,0.,p.x));
- float beam=pow(1./(1.+.42*dot(dir,normalize(v))*sqrt(3./r)),3.);
- float t=smoothstep(8.,2.8,r);
- vec3 col=mix(vec3(.95,.3,.05),vec3(1.,.86,.6),t*t);
- float b=e*(.25+1.3*n*n)*beam*(.35+1.7*t);
- return vec4(col*b*1.5,clamp(e*(.35+n*.8),0.,.95));}
+float swirl(vec2 p,float r,float an){
+ float s=sin(an),k=cos(an);vec2 d=mat2(k,s,-s,k)*(p/r);
+ return noise(d*3.+vec2(r*26.,r*9.))*.5+noise(d*7.+vec2(r*60.,-r*31.))*.3+noise(d*16.+vec2(-r*120.,r*40.))*.2;}
+// Funken im Wirbel: Zellen in Ringen um das Loch, die mit dem Staub kreisen (innen schneller).
+// Je Zelle höchstens ein Punkt, der unterschiedlich schnell aufblitzt; zum Lichtring hin dichter.
+// "cross" gibt großen Funken ein kurzes Strahlenkreuz.
+float sparks(vec2 p,float H,float cell,float dens,float size,float cross){
+ float x=length(p)-H; if(x<0.||x>.32) return 0.;
+ float b=floor(x/cell), rb=H+(b+.5)*cell;
+ float w=.09/pow(rb,1.5);
+ float N=floor(6.2832*rb/cell);
+ float a=atan(p.y,p.x)+T*w;
+ float ci=floor(fract(a/6.2832)*N);
+ vec2 id=vec2(ci,b);
+ float h=hash(id+11.3), j=hash(id+2.7), k=hash(id+5.1);
+ if(h<mix(dens,1.,clamp(x/.3,0.,1.))) return 0.;
+ float ang=(ci+.2+.6*j)/N*6.2832-T*w, rad=H+(b+.2+.6*k)*cell;
+ vec2 d=(p-rad*vec2(cos(ang),sin(ang)))*R.y;
+ float tw=pow(.5+.5*sin(T*(1.5+4.*j)+h*60.),5.);
+ float s=exp(-dot(d,d)/(size*size));
+ float c=cross*(exp(-abs(d.x)*.9-abs(d.y)*.18)+exp(-abs(d.y)*.9-abs(d.x)*.18));
+ return (s+c)*tw*(1.-smoothstep(.2,.32,x));}
+float fbm(vec2 p){return noise(p)*.5+noise(p*2.1+5.)*.3+noise(p*4.3-3.)*.2;}
 void main(){
- vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
- // zum Rand hin durchsichtig, damit das Bild ohne Kante im Hintergrund verschwindet
- float fade=smoothstep(.5,.12,length(uv*vec2(.72,1.05)));
- float tl=-.16; uv=mat2(cos(tl),-sin(tl),sin(tl),cos(tl))*uv;
- float inc=.13;
- vec3 ro=vec3(0.,sin(inc),cos(inc))*17.;
- vec3 f=normalize(-ro),rt=vec3(1.,0.,0.),up=cross(rt,f);
- vec3 v=normalize(f*1.35+rt*uv.x+up*uv.y);
- vec3 p=ro; vec3 h=cross(p,v); float h2=dot(h,h);
- vec3 col=vec3(0.); float tr=1.; bool hit=false;
- for(int i=0;i<220;i++){
-  float r=length(p);
-  if(r<1.){hit=true;break;}
-  if(r>19.) break;
-  float dt=clamp(r*.07,.03,.9);
-  vec3 a=-1.5*h2*p/pow(r,5.);
-  vec3 q=p+v*dt+.5*a*dt*dt;
-  if(p.y*q.y<0.){
-   vec3 m=mix(p,q,p.y/(p.y-q.y));
-   vec4 d=disk(m,v); col+=tr*d.rgb; tr*=1.-d.a;}
-  v+=a*dt; p=q;}
- float alpha;
- if(hit){ alpha=1.; }
- else{
-  vec3 d=normalize(v); d.yz=mat2(cos(inc),sin(inc),-sin(inc),cos(inc))*d.yz;
-  vec4 s=sky(d,fade); col+=tr*s.rgb; alpha=1.-tr*(1.-s.a);}
- col=1.-exp(-col);
- col=pow(col,vec3(.9));
+ vec2 p=(gl_FragCoord.xy-.5*R)/R.y; float r=length(p), H=.215;
+ // zum Rand hin durchsichtig, damit das Bild ohne Kante in das Raster der Seite übergeht
+ float fade=smoothstep(.5,.22,length(p*vec2(.62,1.)));
+ // Licht biegt sich: Raster und Sterne werden um das Loch herum verzerrt
+ vec2 u=p*(1.-H*H*.8/max(r*r,H*H*.8));
+ vec2 g=abs(fract(u*7.)-.5);
+ float grid=smoothstep(.475,.5,max(g.x,g.y))*.3*fade;
+ float x=max(r-H,0.), a=atan(p.y,p.x);
+ // blauer Nebel um das Loch
+ float neb=fbm(u*3.2+vec2(T*.012,-T*.008));
+ vec3 light=mix(vec3(.12,.2,.75),vec3(.45,.4,.95),neb)*neb*neb*1.6*exp(-x*3.2)*fade;
+ // Staubwirbel, innen schneller; zwei Phasen gegen endloses Aufwickeln
+ float n=0.;
+ for(int k=0;k<2;k++){float ph=fract(T*.03+float(k)*.5);
+  n+=swirl(p,r,(ph-.5)*1.1/pow(r+.02,1.5)*.35+float(k)*2.)*(1.-abs(2.*ph-1.));}
+ light+=mix(vec3(.3,.4,.95),vec3(.8,.84,1.),exp(-x*14.))*exp(-x*8.)*(.15+1.2*n*n)*.8;
+ // Lichtspuren, die sich als Bögen ins Loch ziehen, unten rechts am stärksten
+ float sp=a+log(x+.012)*1.9+T*.18;
+ float arc=pow(max(sin(sp*9.+noise(vec2(a*3.,x*40.))*2.5),0.),24.)*exp(-x*16.)*smoothstep(0.,.015,x);
+ light+=vec3(.85,.88,1.)*arc*(.35+1.3*pow(.5+.5*cos(a+.8),2.))*1.4;
+ // Funkeln: viele kleine Punkte in Weiß und Gold, dazu wenige große mit Strahlenkreuz
+ float s1=sparks(p,H,.011,.3,.9,0.), s2=sparks(p,H,.03,.8,1.7,.9);
+ light+=mix(vec3(.95,.95,1.),vec3(1.,.82,.45),step(.75,hash(floor(p*90.))))*s1*1.7+vec3(1.,.95,.85)*s2*1.8;
+ vec2 q=floor(u*30.),o=fract(u*30.)-.5; float h=hash(q);
+ float star=h>.9?smoothstep(.12+.1*fract(h*37.),.0,length(o))*(.55+.45*sin(T*1.3+h*300.))*fade:0.;
+ light+=mix(vec3(.85,.92,1.),vec3(1.,.8,.45),step(.97,h))*star;
+ // schmaler Lichtring, zurückhaltend
+ light+=vec3(.95,.95,1.)*(exp(-x*x*9000.)*.9+exp(-x*30.)*.25*(.7+.6*n));
+ light=1.-exp(-light*1.2);
+ vec3 col=light+vec3(.43,.82,1.)*grid;
+ // der Kern läuft weich ins Dunkle aus
+ float core=1.-smoothstep(H-.035,H+.006,r);
+ float shade=exp(-x*7.)*.6*fade;
+ float alpha=max(core,clamp(max(shade+grid,max(col.r,max(col.g,col.b))),0.,1.));
+ col*=1.-core;
  gl_FragColor=vec4(min(col,vec3(alpha)),alpha);}`;
   const shader = (type, src) => {
     const s = gl.createShader(type);
