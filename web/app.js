@@ -255,6 +255,11 @@
     }
     node.append(el("span", "orbit", el("i")), core, el("span", "pname", name),
       el("span", "ptag", planned ? "geplant" : app.category || ""));
+    // "effect: radar": statt des Mondes laufen Signalringe nach außen, ein Zeiger kreist um den Rand
+    if (!planned && app.effect === "radar") {
+      node.classList.add("radar");
+      node.prepend(el("span", "ping"), el("span", "ping"), el("span", "sweep"));
+    }
     if (planned) {
       node.title = name + ": geplant, noch nicht freigeschaltet";
       const term = q.value.trim().toLowerCase();
