@@ -20,12 +20,9 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 
 {{/* Inhalt von apps.json, wie ihn das Frontend erwartet */}}
 {{- define "app-portal.appsJson" -}}
-{{- $cfg := dict
-      "title" .Values.portal.title
-      "heading" .Values.portal.heading
-      "subtitle" .Values.portal.subtitle
+{{- /* Alle Werte unter "portal" gehen ins Frontend, neue Felder brauchen hier keine Änderung */ -}}
+{{- $cfg := merge (dict
       "version" (toString .Values.image.tag)
-      "areas" .Values.portal.areas
-      "apps" .Values.apps -}}
+      "apps" .Values.apps) (deepCopy .Values.portal) -}}
 {{- toPrettyJson $cfg -}}
 {{- end -}}

@@ -494,3 +494,27 @@ a.planet:focus-visible .orbit { border-style: dashed; border-color: var(--accent
   .planet .orbit, .planet.free, .planet .sweep, .flow-lines .pulse { animation: none; }
   .planet .ping { animation: none; opacity: 0; }
 }
+
+/* ---------- Schwarzes Loch unter dem Mond (portal.blackhole) ---------- */
+.blackhole {
+  --moon-size: clamp(130px, 24vmin, 230px);       /* wie .moon auf der Startseite */
+  position: fixed;
+  z-index: 1;
+  left: 50%;
+  top: calc(50% + 31px + var(--moon-size) * .62);
+  width: calc(var(--moon-size) * 1.95);
+  aspect-ratio: 16 / 10;
+  transform: translateX(-50%);
+  color: var(--muted);
+  text-align: center;
+  text-decoration: none;
+}
+.blackhole[hidden], .start[hidden] ~ .blackhole { display: none; }
+.blackhole canvas { display: block; width: 100%; height: 100%; }
+/* Beschriftung im unteren Rand der Fläche, dort ist das Bild schon durchsichtig */
+.bh-text { position: absolute; left: 0; right: 0; bottom: 2%; display: flex; flex-direction: column; gap: 2px; }
+.blackhole canvas[hidden] + .bh-text { position: static; padding-top: 30%; }
+.blackhole strong { font: 600 clamp(11px, 1.1vw, 14px) var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); white-space: nowrap; text-shadow: 0 0 8px var(--glow); }
+.blackhole small { font: 10.5px var(--mono); letter-spacing: .08em; color: var(--muted); }
+a.blackhole:hover canvas, a.blackhole:focus-visible canvas { filter: drop-shadow(0 0 14px rgba(255, 196, 107, .45)); }
+a.blackhole:focus-visible { outline: 1px dashed var(--accent); outline-offset: -8px; }

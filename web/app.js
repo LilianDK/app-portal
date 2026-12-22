@@ -63,6 +63,25 @@
     start.appendChild(link);
   }
 
+  // Schwarzes Loch unter dem Mond (portal.blackhole: name, status, url). Ohne url nicht anklickbar.
+  const hole = config.blackhole || {};
+  if (hole.name && areas.length) {
+    let box = document.getElementById("blackhole");
+    if (hole.url) {
+      const link = document.createElement("a");
+      link.className = box.className;
+      link.id = box.id;
+      link.href = hole.url;
+      link.append(...box.childNodes);
+      box.replaceWith(link);
+      box = link;
+    }
+    box.querySelector("strong").textContent = hole.name;
+    box.querySelector("small").textContent = hole.status || "";
+    box.hidden = false;
+    import("./blackhole.js").then((m) => m.startBlackHole(box.querySelector("canvas"))).catch(() => {});
+  }
+
   // Apps ohne Bereich erscheinen nicht, sobald Bereiche konfiguriert sind
   const inArea = (a) => !area || a.area === area.name;
 

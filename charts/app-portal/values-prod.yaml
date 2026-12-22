@@ -9,6 +9,10 @@ portal:
   title: LDK-Portal-Experimentell
   heading: Deine Anwendungen
   subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
+  # Schwarzes Loch unter dem Mond auf der Startseite. Sobald es eine Adresse gibt: url: /ki/
+  blackhole:
+    name: KI-Management-System
+    status: in Vorbereitung
   # Startbildschirm: ein Feld pro Bereich. Apps werden über "area" zugeordnet,
   # ohne "area" erscheint eine App nicht.
   areas:
