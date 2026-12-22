@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 COOKIE = "portal_session"
 # Ohne Anmeldung erreichbar: nur, was die Anmeldemaske selbst braucht
-PUBLIC = {"/styles.css", "/img/stars-a.svg", "/img/stars-b.svg", "/img/moon.svg", "/img/dial.svg", "/img/hex.svg"}
+PUBLIC = {"/styles.css", "/img/stars-a.svg", "/img/stars-b.svg", "/img/moon.svg", "/img/dial.svg", "/img/hex.svg", "/img/favicon.svg"}
 MAX_FAILURES, FAILURE_WINDOW = 10, 300
 
 mimetypes.add_type("text/javascript", ".js")
