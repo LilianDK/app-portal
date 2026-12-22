@@ -424,7 +424,27 @@
 
     flow.style.height = H + "px";
     flow.replaceChildren(lines, ...nodes);
+    fitFlow();
   }
+
+  // Die Prozesslinie füllt das Fenster: alles wächst gleichmäßig mit (Planeten, Gates, Schrift),
+  // begrenzt durch die freie Höhe unter der Überschrift und durch die Breite. Auf schmalen oder
+  // hochkant gestellten Bildschirmen wird verkleinert, unter 85 % scrollt die Seite.
+  const FLOW_H = 600, FLOW_MIN_W = 1180;
+  function fitFlow() {
+    const box = flow.parentElement;
+    if (box.hidden) return;
+    flow.style.zoom = 1;
+    flow.style.width = "";
+    const width = box.clientWidth - 16;
+    const foot = document.querySelector(".foot");
+    const height = innerHeight - box.getBoundingClientRect().top - scrollY - (foot ? foot.offsetHeight : 0) - 48;
+    const scale = Math.max(0.85, Math.min(height / FLOW_H, width / FLOW_MIN_W, 2.5));
+    flow.style.zoom = scale;
+    flow.style.width = Math.max(FLOW_MIN_W, width / scale) + "px";
+    box.style.overflowX = width / scale < FLOW_MIN_W ? "auto" : "hidden";   // Rollbalken nur, wenn wirklich zu schmal
+  }
+  addEventListener("resize", fitFlow);
 
   function render() {
     const term = q.value.trim().toLowerCase();
