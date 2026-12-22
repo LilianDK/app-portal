@@ -19,6 +19,8 @@ portal:
   # tree (branches, levels) zeigt den Bereich als Skill Tree, flow (phases, levels) als Prozesslinie,
   # Beispiele in values-prod.yaml.
   areas: []
+  # Optional: schwarzes Loch unter dem Mond auf der Startseite. Ohne name erscheint es nicht, ohne url ist es nicht anklickbar.
+  blackhole: {}
 
 # Kacheln im Portal. Pflicht: name, url.
 # Optional: area (Name eines Bereichs; Pflicht, wenn portal.areas gesetzt ist), branch und level (Platz im Skill Tree des Bereichs), phase und step bzw. uses oder free (Platz auf der Prozesslinie), effect (nur ARC: radar), description, category, color, icon (Datei aus web/img/apps/ wie img/apps/bloodhound.svg oder https-URL), tags, newTab (Standard true)

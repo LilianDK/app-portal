@@ -150,3 +150,18 @@ Chart prüfen:
 ```powershell
 helm template app-portal charts/app-portal -f charts/app-portal/values-prod.yaml
 ```
+
+## Schwarzes Loch auf der Startseite
+
+Unter dem Mond kann ein schwarzes Loch stehen, zum Beispiel als Eingang zum KI-Management-System:
+
+```yaml
+portal:
+  blackhole:
+    name: KI-Management-System
+    status: in Vorbereitung     # optional, kleine Zeile darunter
+    url: /ki/                   # optional, ohne url ist es nicht anklickbar
+```
+
+Ohne `name` erscheint es nicht. Gezeichnet wird es mit WebGL; ohne WebGL bleibt nur die Beschriftung.
+Der Chart reicht alle Werte unter `portal` an das Frontend weiter, neue Felder brauchen keine Änderung an `_helpers.tpl`.
