@@ -233,6 +233,16 @@
     node.className = "planet" + (planned ? " planned" : "");
     node.style.left = x + "%";
     node.style.top = y + "px";
+    // Jeder Mond läuft anders, aber für dieselbe App bei jedem Laden gleich: Werte aus dem Namen
+    let seed = 0;
+    for (const ch of name) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
+    const pick = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+    const spin = 8 + pick(17);                                       // 8 bis 24 s pro Umlauf
+    node.style.setProperty("--spin", spin + "s");
+    node.style.setProperty("--spin-at", -(pick(1000) / 1000) * spin + "s");   // Startwinkel
+    node.style.setProperty("--spin-dir", pick(2) ? "normal" : "reverse");  // etwa die Hälfte andersherum
+    node.style.setProperty("--moon", 5 + pick(4) + "px");
+    node.style.setProperty("--ring", -(12 + pick(8)) + "px");
     const core = el("span", "core");
     if (!planned && app.icon) {
       const img = document.createElement("img");

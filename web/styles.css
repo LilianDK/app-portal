@@ -461,8 +461,8 @@ body:has(.flow-scroll:not([hidden])) .moon { opacity: .28; }
   transition: box-shadow .2s ease, transform .2s ease;
 }
 .planet .core img { width: 30px; height: 30px; object-fit: contain; }
-.planet .orbit { position: absolute; inset: -15px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 50%; animation: orbit 14s linear infinite; }
-.planet .orbit i { position: absolute; top: -3.5px; left: calc(50% - 3.5px); width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.planet .orbit { position: absolute; inset: var(--ring, -15px); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 50%; animation: orbit var(--spin, 14s) linear var(--spin-at, 0s) infinite var(--spin-dir, normal); }
+.planet .orbit i { position: absolute; top: calc(var(--moon, 7px) / -2); left: calc(50% - var(--moon, 7px) / 2); width: var(--moon, 7px); height: var(--moon, 7px); border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
 @keyframes orbit { to { transform: rotate(360deg); } }
 .planet .pname { position: absolute; top: calc(100% + 20px); left: 50%; transform: translateX(-50%); font-size: 14px; font-weight: 620; white-space: nowrap; color: var(--heading); }
 .planet .ptag { position: absolute; top: calc(100% + 40px); left: 50%; transform: translateX(-50%); font: 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; color: var(--muted); }
