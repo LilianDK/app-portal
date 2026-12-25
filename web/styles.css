@@ -11,6 +11,9 @@
   --line-soft: rgba(111, 220, 255, 0.26);
   --accent: #8be9ff;
   --glow: rgba(64, 196, 255, 0.45);
+  /* Mitte der Startseite (Mond, Maßkreis, Trennlinie) und ARC/F14 beim Darüberfahren */
+  --hub: #eef3f8;
+  --hub-glow: rgba(238, 243, 248, 0.35);
   --heading: #eafaff;
   --text: #e3f6ff;
   --muted: #9cc6dc;
@@ -194,7 +197,7 @@ html::before {
   inset: -35%;
   background: url("img/dial.svg") center / contain no-repeat;
 }
-.globe { position: absolute; inset: 0; overflow: hidden; border: 1.5px solid var(--accent); border-radius: 50%; background: radial-gradient(circle at 42% 45%, #0d3d63, #04152a 75%); box-shadow: 0 0 26px var(--glow), inset 0 0 26px rgba(64, 196, 255, .3); }
+.globe { position: absolute; inset: 0; overflow: hidden; border: 1.5px solid var(--hub); border-radius: 50%; background: radial-gradient(circle at 42% 45%, #0d3d63, #04152a 75%); box-shadow: 0 0 26px var(--hub-glow), inset 0 0 26px rgba(238, 243, 248, .2); }
 /* Drehung: ein nahtloser Oberflächenstreifen zieht hinter der runden Maske vorbei */
 .globe::before {
   content: "";
@@ -211,7 +214,7 @@ html::before {
   position: absolute;
   inset: 0;
   width: 200%;
-  background: repeating-linear-gradient(135deg, rgba(139, 233, 255, .5) 0 1px, transparent 1px 7px);
+  background: repeating-linear-gradient(135deg, rgba(238, 243, 248, .5) 0 1px, transparent 1px 7px);
   -webkit-mask: radial-gradient(circle at 25% 50%, transparent 24%, #000 24.5%);
   mask: radial-gradient(ellipse 25% 52% at 22% 50%, transparent 98%, #000 100%);
   transition: transform .6s ease;
@@ -259,7 +262,7 @@ body[data-side="left"] .stage, body[data-side="right"] .stage { z-index: 1; }
   transition: background .3s ease;
 }
 .half:hover { background: radial-gradient(closest-side, rgba(64, 196, 255, .12), transparent); }
-.half + .half { border-left: 1px dashed var(--line); }
+.half + .half { border-left: 1px dashed var(--hub); }
 .half strong {
   position: relative;
   font-weight: 600;
@@ -274,7 +277,7 @@ body[data-side="left"] .stage, body[data-side="right"] .stage { z-index: 1; }
   paint-order: stroke fill;
   transition: color .25s ease;
 }
-.half:hover strong { color: var(--accent); }
+.half:hover strong { color: var(--hub); }
 .half:focus-visible { outline: 1px dashed var(--accent); outline-offset: -12px; }
 .start:not([hidden]) ~ .foot { display: none; }
 
@@ -398,7 +401,7 @@ main:has(.tree:not([hidden])) { max-width: 1500px; }   /* Platz für mehrere App
 
 @media (max-width: 560px) {
   .start { flex-direction: column; }
-  .half + .half { border-left: 0; border-top: 1px dashed var(--line); }
+  .half + .half { border-left: 0; border-top: 1px dashed var(--hub); }
 }
 
 .tag:empty { display: none; }
@@ -417,7 +420,7 @@ body:has(.flow-scroll:not([hidden])) .moon { opacity: .28; }
 @keyframes flow-run { to { stroke-dashoffset: -142; } }
 .flow-lines .border { stroke: var(--line-soft); stroke-dasharray: 2 6; }
 .flow-lines .beam { stroke: var(--c, var(--line)); stroke-width: 1.2; opacity: .85; }
-.flow-lines .beam.far { stroke: var(--accent); stroke-opacity: .75; stroke-dasharray: 4 4; stroke-width: 1.4; }
+.flow-lines .beam.far { stroke: var(--c, var(--accent)); stroke-opacity: .75; stroke-dasharray: 4 4; stroke-width: 1.4; }
 .flow-lines .beam.open { stroke: var(--line-soft); stroke-dasharray: 3 5; }
 .flow-lines .station { fill: var(--accent); stroke: var(--bg-deep); stroke-width: 3; filter: drop-shadow(0 0 5px var(--glow)); }
 .flow-lines .station.open { fill: var(--bg-deep); stroke: var(--accent); stroke-width: 1.5; }

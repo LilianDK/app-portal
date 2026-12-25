@@ -435,7 +435,7 @@
     far.sort((p, q) => p.x - q.x);
     far.forEach((p, i) => { if (i) p.x = Math.max(p.x, far[i - 1].x + gap * 1.25); });
     for (const { a, free, list, x } of far) {
-      if (!free) for (const t of list) beam(x, FAR, t.x, LINE, "far");
+      if (!free) for (const t of list) beam(x, FAR, t.x, LINE, "far", a.color);
       const node = planet(a, x, FAR, matches);
       if (free) node.classList.add("free");
       nodes.push(node);
