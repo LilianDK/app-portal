@@ -84,6 +84,12 @@ selbst betriebenes Argo CD).
 
 Das Image ist öffentlich, ein Pull-Secret ist nicht nötig.
 
+Es baut wie bloodhound-F14 auf einem [Docker Hardened Image](https://docs.docker.com/dhi/) auf
+(`dhi.io/python:3.12-debian13`): keine Shell, kein Paketmanager, Nutzer `nonroot` (65532). Für
+die Basis braucht der Build eine Anmeldung bei dhi.io, in GitHub über das Repository-Secret
+`DOCKERHUB_TOKEN` (Docker-Hub-Zugriffstoken von schiggyldk). Vor dem Push startet der Build das
+Image einmal und prüft `/healthz`, die Anmeldeseite und den Schutz der übrigen Dateien.
+
 ## Anmeldung
 
 Der Server liefert Seite und App-Liste nur an angemeldete Nutzer aus. Passwörter sind als
@@ -139,6 +145,7 @@ python server/server.py
 Oder als Container:
 
 ```powershell
+docker login dhi.io   # einmal, mit der Docker ID
 docker build -t app-portal .
 docker run --rm -p 8097:8080 -v "${PWD}/.auth:/etc/portal-auth:ro" app-portal
 ```
