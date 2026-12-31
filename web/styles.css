@@ -91,6 +91,10 @@ body {
 .account { display: flex; align-items: center; gap: 14px; margin-left: auto; }
 .search:not([hidden]) + .account { margin-left: 0; }
 .account span { color: var(--muted); }
+.language { padding: 6px 4px; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.language:hover { color: var(--text); }
+.language:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; border-radius: 2px; }
+.brand + .language, .account[hidden] + .language { margin-left: auto; }
 .account button { padding: 0; font: inherit; background: none; border: 0; cursor: pointer; }
 
 @media (max-width: 960px) {
@@ -523,3 +527,12 @@ a.planet:focus-visible .orbit { border-style: dashed; border-color: var(--accent
 .blackhole small { font: 10.5px var(--mono); letter-spacing: .08em; color: var(--muted); }
 a.blackhole:hover canvas, a.blackhole:focus-visible canvas { filter: drop-shadow(0 0 14px rgba(255, 196, 107, .45)); }
 a.blackhole:focus-visible { outline: 1px dashed var(--accent); outline-offset: -8px; }
+
+/* Hinweis "Prototyp" oben auf jeder Seite. Nach der Testphase hier und in den HTML-Dateien (class="prototype-banner") entfernen. */
+.prototype-banner {
+  position: relative; z-index: 10;   /* über dem Maßkreis des Monds */
+  padding: 6px 16px;
+  background: #ffd54a; color: #1a1a1a;
+  font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center;
+}
+@media print { .prototype-banner { display: none; } }
