@@ -1,75 +1,83 @@
 # app-portal
 
-Zentrales Einstiegs-Frontend für interne Anwendungen (bloodhound, quackflow, hornet, shellSniffer, …).
-Statische Seite mit Anmeldung, ausgeliefert von einem kleinen Python-Server, gebaut als Docker-Image, deployt per Argo CD mit Helm.
+Central entry point for internal applications (bloodhound, quackflow, hornet, shellSniffer, …).
+A static page with a sign-in, served by a small Python server, built as a Docker image and deployed by Argo CD with Helm.
 
-## Architektur
+## Architecture
 
 ```
  push ──▶ GitHub (LilianDK/app-portal)
             │
-            ├─ build.yml: Image bauen ──▶ ghcr.io/liliandk/app-portal:sha-xxxxxxx  (öffentlich)
-            │              └─ schreibt neuen Tag in charts/app-portal/values-prod.yaml (Commit)
+            ├─ build.yml: build the image ──▶ ghcr.io/liliandk/app-portal:sha-xxxxxxx  (public)
+            │              └─ writes the new tag into charts/app-portal/values-prod.yaml (commit)
             │
-            ├─ chart.yml: helm lint/template mit values-prod.yaml
+            ├─ chart.yml: helm lint/template with values-prod.yaml
             │
-            └─ charts/app-portal  +  values-prod.yaml (inkl. App-Liste)
+            └─ charts/app-portal  +  values-prod.yaml (incl. app list)
                   ▲
-                  └── Argo CD (managed) synct ──▶ Namespace app-portal:
-                         HTTPRoute/ListenerSet (Plattform) ─▶ Service ─▶ Deployment (Python) + ConfigMap apps.json
+                  └── Argo CD (managed) syncs ──▶ namespace app-portal:
+                         HTTPRoute/ListenerSet (platform) ─▶ service ─▶ deployment (Python) + ConfigMap apps.json
 ```
 
-* **Registry:** GitHub Container Registry, Login in CI über das eingebaute `GITHUB_TOKEN`.
-* **Image** enthält nur HTML/CSS/JS + den Server (`server/`, nur Standardbibliothek). Die App-Liste kommt aus den Helm-Values →
-  ConfigMap. Neue App = ein Commit, kein Rebuild.
-* **GitOps:** Alles, was im Cluster läuft, steht in `values-prod.yaml`. Rollback = Git-Revert.
+* **Registry:** GitHub Container Registry, sign-in in CI through the built-in `GITHUB_TOKEN`.
+* **Image:** contains only HTML/CSS/JS and the server (`server/`, standard library only). The app list comes from the Helm values →
+  ConfigMap. A new app is one commit, without a rebuild.
+* **GitOps:** Everything that runs in the cluster is in `values-prod.yaml`. Rollback = Git revert.
 
-## Neue Anwendung hinzufügen
+## Languages
 
-In [`charts/app-portal/values-prod.yaml`](charts/app-portal/values-prod.yaml) unter `apps:`
-ergänzen, committen, pushen:
+The portal is available in German and English. The button **EN** or **DE** in the header and on the sign-in page switches it without a
+reload, and the browser remembers the choice. German is the language in the code and in the app list. The English texts are in
+`web/lang-en.js`, and `web/lang.js` applies them. `python tests/test_lang.py` reports missing texts.
+
+## Adding an application
+
+Add it in [`charts/app-portal/values-prod.yaml`](charts/app-portal/values-prod.yaml) under `apps:`,
+commit and push:
 
 ```yaml
   - name: Firefly
-    description: Was die App macht
+    description: Was die App macht   # in German, the English version goes into web/lang-en.js
     url: https://firefly.example.com
-    area: ARC                    # ARC oder F14, sonst erscheint die App nicht
-    branch: Dev Assistance       # nur F14: Ast im Skill Tree (Office Assistance oder Dev Assistance)
-    level: 1                     # nur F14: 1 Wahrnehmung, 2 Verständnis, 3 Projektion
+    area: ARC                    # ARC or F14, otherwise the app does not appear
+    branch: Dev Assistance       # F14 only: branch in the skill tree (Office Assistance or Dev Assistance)
+    level: 1                     # F14 only: 1 Wahrnehmung (perception), 2 Verständnis (comprehension), 3 Projektion (projection)
     category: Tools
     color: "#f5a524"
-    icon: img/apps/firefly.svg   # optional, sonst Initialen: Datei aus web/img/apps/ (auch animiertes SVG) oder https-URL
-    tags: [finance]              # optional, für die Suche
+    icon: img/apps/firefly.svg   # optional, otherwise initials: file from web/img/apps/ (also animated SVG) or https URL
+    tags: [finance]              # optional, for the search
 ```
 
-Fehlt in F14 `branch` oder `level`, steht die App unter dem Baum bei „Noch nicht eingeordnet“.
-Äste und Ebenen selbst stehen unter `portal.areas`.
+A new description or category without an entry in `web/lang-en.js` is shown in German in both languages. The entry needs a new image.
 
-In ARC liegt die App auf der Prozesslinie (Phasen von links nach rechts) und zeigt als Planet auf ihren Schritt:
+If `branch` or `level` is missing in F14, the app is listed below the tree under “Not assigned yet”.
+Branches and levels themselves are under `portal.areas`.
+
+In ARC, the app is on the process line (phases from left to right) and points to its step as a planet:
 
 ```yaml
-    phase: Inception & Qualification   # nur ARC: Phase, in der der Schritt liegt
-    step: "02"                         # nur ARC: id oder Name des Schritts
-    uses: ["03"]                       # nur ARC, statt phase/step: App für mehrere Schritte, steht weiter außen
-    free: true                         # nur ARC, statt step/uses: Planet schwebt ohne Linie am rechten Rand seiner Phase ("phase", sonst die erste)
-    effect: radar                      # nur ARC, optional: Signalringe und Radarzeiger statt Mond
+    phase: Inception & Qualification   # ARC only: phase that contains the step
+    step: "02"                         # ARC only: id or name of the step
+    uses: ["03"]                       # ARC only, instead of phase/step: app for several steps, placed further out
+    free: true                         # ARC only, instead of step/uses: planet floats without a line at the right edge of its phase ("phase", otherwise the first)
+    effect: radar                      # ARC only, optional: signal rings and a radar hand instead of a moon
 ```
 
-Phasen, Schritte, Decision Gates und noch geplante Apps (`planned`) stehen unter `portal.areas` → `flow`.
-Ist eine geplante App freigeschaltet, reicht der Eintrag unter `apps:`, ihr blasser Platzhalter verschwindet dann von selbst.
+Phases, steps, decision gates and apps still planned (`planned`) are under `portal.areas` → `flow`.
+Once a planned app is available, the entry under `apps:` is enough, and its pale placeholder disappears by itself.
 
-Pflicht sind `name` und `url` (fehlt eins, schlägt `helm template` mit klarer Meldung fehl).
-Argo CD rendert den Chart neu, die Checksumme der Konfiguration ändert sich, die Pods rollen neu.
+`name` and `url` are mandatory (if one is missing, `helm template` fails with a clear message).
+Argo CD renders the chart again, the checksum of the configuration changes, and the pods are rolled out again.
 
-## Einrichtung in Argo CD (UI)
+## Setup in Argo CD (UI)
 
-1. *Settings → Repositories*: Repo verbinden (privat → Deploy Key oder Fine-grained-Token, nur lesen).
+1. *Settings → Repositories*: connect the repository (private → deploy key or fine-grained token, read only).
 2. *+ New App*:
 
-   | Feld | Wert |
+   | Field | Value |
    |---|---|
    | Application Name | `app-portal` |
-   | Project | `default` (bzw. dein Projekt) |
+   | Project | `default` (or your project) |
    | Sync Policy | Automatic, Prune Resources, Self Heal |
    | Sync Options | Auto-Create Namespace |
    | Repository URL | `https://github.com/LilianDK/app-portal.git` |
@@ -79,96 +87,96 @@ Argo CD rendert den Chart neu, die Checksumme der Konfiguration ändert sich, di
    | Namespace | `app-portal` |
    | Helm → Values Files | `values-prod.yaml` |
 
-[`argocd/application.yaml`](argocd/application.yaml) ist dasselbe als YAML (Referenz bzw. für
-selbst betriebenes Argo CD).
+[`argocd/application.yaml`](argocd/application.yaml) is the same as YAML (for reference or for a
+self-hosted Argo CD).
 
-Das Image ist öffentlich, ein Pull-Secret ist nicht nötig.
+The image is public, so no pull secret is needed.
 
-Es baut wie bloodhound-F14 auf einem [Docker Hardened Image](https://docs.docker.com/dhi/) auf
-(`dhi.io/python:3.12-debian13`): keine Shell, kein Paketmanager, Nutzer `nonroot` (65532). Für
-die Basis braucht der Build eine Anmeldung bei dhi.io, in GitHub über das Repository-Secret
-`DOCKERHUB_TOKEN` (Docker-Hub-Zugriffstoken von schiggyldk). Vor dem Push startet der Build das
-Image einmal und prüft `/healthz`, die Anmeldeseite und den Schutz der übrigen Dateien.
+Like bloodhound-F14, it builds on a [Docker Hardened Image](https://docs.docker.com/dhi/)
+(`dhi.io/python:3.12-debian13`): no shell, no package manager, user `nonroot` (65532). For
+the base image, the build needs a sign-in at dhi.io, on GitHub through the repository secret
+`DOCKERHUB_TOKEN` (Docker Hub access token of schiggyldk). Before the push, the build starts the
+image once and checks `/healthz`, the sign-in page and the protection of the other files.
 
-## Anmeldung
+## Sign-in
 
-Der Server liefert Seite und App-Liste nur an angemeldete Nutzer aus. Passwörter sind als
-scrypt-Hash gespeichert, Sitzungen gelten 12 Stunden. Die Rolle `admin` hat bisher keine
-zusätzlichen Rechte.
+The server only delivers the page and the app list to signed-in users. Passwords are stored as
+scrypt hashes, and sessions last 12 hours. The role `admin` has no
+additional rights so far.
 
-Alles Geheime liegt in `.auth/` und **darf nicht committet werden** (steht in `.gitignore`):
-`users.json` (Hashes), `session-key` und `zugangsdaten.json` (Passwörter im Klartext, nur lokal).
+Everything secret is in `.auth/` and **must not be committed** (it is in `.gitignore`):
+`users.json` (hashes), `session-key` and `zugangsdaten.json` (passwords in plain text, local only).
 
 ```powershell
-python server/users.py add mila            # anlegen oder Passwort neu setzen
+python server/users.py add mila            # create or set a new password
 python server/users.py add chefin --admin
 python server/users.py remove mila
 ```
 
-Jeder dieser Aufrufe schreibt außerdem `.auth/argo-users.txt`: Namen, Rollen und Hashes als eine
-Zeile für Argo CD. `python server/users.py list` erzeugt die Datei, ohne etwas zu ändern.
+Each of these calls also writes `.auth/argo-users.txt`: names, roles and hashes as one
+line for Argo CD. `python server/users.py list` creates the file without changing anything.
 
-### Nutzer in den Cluster bringen, nur mit Argo CD
+### Bringing users into the cluster, with Argo CD only
 
-Der Chart legt das Secret selbst an, sobald der Parameter `auth.users` gesetzt ist:
+The chart creates the secret itself as soon as the parameter `auth.users` is set:
 
-1. `.auth/argo-users.txt` öffnen und den ganzen Inhalt kopieren (eine lange Zeile, beginnt mit `eyJ`).
-2. In Argo CD die Anwendung `app-portal` öffnen und oben links auf *Details* (je nach Version *App Details*) klicken.
-3. Reiter *Parameters* öffnen, *Edit* klicken.
-4. Bei `auth.users` den kopierten Text einfügen und mit *Save* speichern.
-5. Argo CD synct von selbst, sonst *Sync* klicken. Danach sind Secret `app-portal-users` und ein neuer Pod da.
+1. Open `.auth/argo-users.txt` and copy the whole content (one long line, starts with `eyJ`).
+2. Open the application `app-portal` in Argo CD and click *Details* at the top left (*App Details*, depending on the version).
+3. Open the tab *Parameters* and click *Edit*.
+4. Paste the copied text at `auth.users` and save with *Save*.
+5. Argo CD syncs by itself, otherwise click *Sync*. After that, the secret `app-portal-users` and a new pod exist.
 
-Neue Nutzer oder Passwörter: `users.py` aufrufen und die Schritte mit dem neuen Inhalt wiederholen.
+New users or passwords: call `users.py` and repeat the steps with the new content.
 
-Gut zu wissen:
+Good to know:
 
-* Wer die Anwendung in Argo CD lesen darf, kann den Parameter und damit Namen und Hashes sehen. Die Passwörter
-  selbst stehen nicht darin.
-* Das Portal läuft auf diesem Weg mit einer Instanz. Den Sitzungsschlüssel erzeugt sie beim Start, nach
-  einem Neustart müssen sich alle neu anmelden.
-* Der Parameter gehört nur in Argo CD, **nie in eine Datei in Git**.
+* Anyone who may read the application in Argo CD can see the parameter and therefore names and hashes. The passwords
+  themselves are not in it.
+* In this setup, the portal runs with one instance. It creates the session key at startup, so everyone has to
+  sign in again after a restart.
+* The parameter belongs only in Argo CD, **never in a file in Git**.
 
-### Alternative mit kubectl
+### Alternative with kubectl
 
-Bleibt `auth.users` leer, erwartet der Chart ein vorhandenes Secret (`auth.existingSecret`):
+If `auth.users` stays empty, the chart expects an existing secret (`auth.existingSecret`):
 
 ```powershell
 kubectl -n app-portal create secret generic app-portal-auth --from-file=users.json=.auth/users.json --from-file=session-key=.auth/session-key
 ```
 
-## Lokal
+## Locally
 
 ```powershell
 python server/server.py
 ```
 
-Oder als Container:
+Or as a container:
 
 ```powershell
-docker login dhi.io   # einmal, mit der Docker ID
+docker login dhi.io   # once, with your Docker ID
 docker build -t app-portal .
 docker run --rm -p 8097:8080 -v "${PWD}/.auth:/etc/portal-auth:ro" app-portal
 ```
 
-→ http://localhost:8097 (nutzt `web/config/apps.json` als Dev-Konfiguration).
+→ http://localhost:8097 (uses `web/config/apps.json` as the development configuration).
 
-Chart prüfen:
+Check the chart:
 
 ```powershell
 helm template app-portal charts/app-portal -f charts/app-portal/values-prod.yaml
 ```
 
-## Schwarzes Loch auf der Startseite
+## Black hole on the start page
 
-Unter dem Mond kann ein schwarzes Loch stehen, zum Beispiel als Eingang zum KI-Management-System:
+A black hole can be placed below the moon, for example as the entrance to the AI management system:
 
 ```yaml
 portal:
   blackhole:
     name: KI-Management-System
-    status: in Vorbereitung     # optional, kleine Zeile darunter
-    url: /ki/                   # optional, ohne url ist es nicht anklickbar
+    status: in Vorbereitung     # optional, small line below it
+    url: /ki/                   # optional, without a url it cannot be clicked
 ```
 
-Ohne `name` erscheint es nicht. Gezeichnet wird es mit WebGL; ohne WebGL bleibt nur die Beschriftung.
-Der Chart reicht alle Werte unter `portal` an das Frontend weiter, neue Felder brauchen keine Änderung an `_helpers.tpl`.
+It does not appear without `name`. It is drawn with WebGL; without WebGL only the label remains.
+The chart passes all values under `portal` on to the frontend, so new fields need no change to `_helpers.tpl`.

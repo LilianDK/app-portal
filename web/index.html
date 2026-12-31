@@ -6,11 +6,13 @@
   <title>LDK-Portal-Experimentell</title>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
   <link rel="stylesheet" href="styles.css">
+  <script src="lang-en.js"></script>
+  <script src="lang.js" data-key="portal-language"></script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="#" aria-label="Zur Startseite">
-      <span id="portal-title">LDK-Portal-Experimentell</span>
+      <span id="portal-title" translate="no">LDK-Portal-Experimentell</span>
     </a>
     <p class="area" id="area" hidden><span id="area-name"></span> <a href="#">Bereich wechseln</a></p>
     <label class="search" id="search">
@@ -19,9 +21,10 @@
       <kbd>/</kbd>
     </label>
     <form class="account" id="account" method="post" action="/logout" hidden>
-      <span id="account-name"></span>
+      <span id="account-name" translate="no"></span>
       <button type="submit">Abmelden</button>
     </form>
+    <button class="language" type="button" data-lang-switch translate="no">EN</button>
   </header>
 
   <div class="moon" aria-hidden="true"><div class="globe"></div></div>

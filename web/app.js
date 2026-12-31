@@ -339,7 +339,7 @@
 
     // Phasen: Name oben, gestrichelte Grenze dazwischen
     segments.forEach((seg, i) => {
-      const head = el("h3", "phase-name", el("b", "", String(i + 1).padStart(2, "0")), el("span", "", seg.phase.name.replace(/\//g, "/\u200b")));
+      const head = el("h3", "phase-name", el("b", "", String(i + 1).padStart(2, "0")), el("span", "", Lang.t(seg.phase.name).replace(/\//g, "/\u200b")));
       head.style.left = (seg.from + seg.to) / 2 + "%";
       head.style.width = seg.to - seg.from - 1 + "%";
       if (!seg.stations.length) head.classList.add("quiet");
@@ -470,7 +470,7 @@
     const list = apps.filter((a) =>
       inArea(a) &&
       (active === "Alle" || a.category === active) &&
-      (!term || [a.name, a.description, a.category, a.branch, a.phase, ...(a.tags || [])].join(" ").toLowerCase().includes(term))
+      (!term || [a.name, a.description, Lang.t(a.description || ""), a.category, Lang.t(a.category || ""), a.branch, a.phase, Lang.t(a.phase || ""), ...(a.tags || [])].join(" ").toLowerCase().includes(term))
     );
     const asTree = Boolean(area && area.tree);
     const asFlow = Boolean(area && area.flow && !asTree);
@@ -497,6 +497,7 @@
     if (e.key === "/" && !search.hidden && document.activeElement !== q) { e.preventDefault(); q.focus(); }
   });
 
+  document.addEventListener("lang:change", render);
   window.addEventListener("hashchange", slide);
   route();
 })();
