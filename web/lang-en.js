@@ -1,6 +1,7 @@
 /* Englische Texte: deutscher Text -> englische Entsprechung. Platzhalter siehe lang.js. Fehlt ein Text, bleibt er deutsch.
    Beschreibungen neuer Apps aus values-prod.yaml hier ergänzen, tests/test_lang.py prüft das. */
 window.LANG_EN = {
+  "DIES IST EIN PROTOTYP UND KEINE VOLLWERTIGE ANWENDUNG. GEGENWÄRTIG FÜHREN WIR GERADE NUTZERZENTRIERTE TESTS DURCH.": "THIS IS A PROTOTYPE AND NOT A FULL APPLICATION. WE ARE CURRENTLY RUNNING USER-CENTRED TESTS.",
   // Portal
   "Zur Startseite": "To the start page",
   "Bereich wechseln": "Change area",
