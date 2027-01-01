@@ -9,10 +9,11 @@ portal:
   title: LDK-Portal-Experimentell
   heading: Deine Anwendungen
   subtitle: Alles an einem Ort. Wähle eine Anwendung, um sie zu öffnen.
-  # Schwarzes Loch unter dem Mond auf der Startseite. Sobald es eine Adresse gibt: url: /ki/
+  # Schwarzes Loch unter dem Mond auf der Startseite, ein Klick darauf öffnet KIMS (kims-F14).
   blackhole:
     name: KI-Management-System
-    status: in Vorbereitung
+    status: /kims/      # kleine Zeile darunter, nur Text
+    url: /kims/         # Ziel des Klicks. Die HTTPRoute der Plattform muss den Pfad auf den Service kims-f14 leiten.
   # Startbildschirm: ein Feld pro Bereich. Apps werden über "area" zugeordnet,
   # ohne "area" erscheint eine App nicht.
   areas:

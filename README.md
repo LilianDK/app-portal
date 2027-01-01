@@ -175,7 +175,7 @@ portal:
   blackhole:
     name: KI-Management-System
     status: in Vorbereitung     # optional, small line below it
-    url: /ki/                   # optional, without a url it cannot be clicked
+    url: /kims/                 # optional, without a url it cannot be clicked
 ```
 
 It does not appear without `name`. It is drawn with WebGL; without WebGL only the label remains.
